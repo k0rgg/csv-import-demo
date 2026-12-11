@@ -2,7 +2,9 @@
 
 const form = document.querySelector("#calculator");
 const fields = form.elements;
-const numbers = new Intl.NumberFormat("ko-KR");
+const english = document.documentElement.lang === "en";
+const locale = english ? "en-US" : "ko-KR";
+const numbers = new Intl.NumberFormat(locale);
 const rows = document.querySelectorAll("[data-platform]");
 const fieldNames = ["runs", "emptyPolls", "zapierActions", "makeOperations"];
 
@@ -18,10 +20,12 @@ function render() {
     usage = calculateUsage(inputs);
     document.querySelector("#usage-error").textContent = "";
   } catch (error) {
-    document.querySelector("#usage-error").textContent = error.message;
+    document.querySelector("#usage-error").textContent = english
+      ? "Enter a nonnegative whole number in each usage field."
+      : error.message;
   }
 
-  const currency = new Intl.NumberFormat("ko-KR", {
+  const currency = new Intl.NumberFormat(locale, {
     style: "currency", currency: fields.namedItem("currency").value,
   });
 
@@ -41,17 +45,23 @@ function render() {
     }
     const result = comparePlan(amount, allowance, monthlyPrice);
     usageCell.textContent = numbers.format(amount);
+    if (!fields.namedItem(platform + "Allowance").validity.valid ||
+        !fields.namedItem(platform + "Price").validity.valid) {
+      planCell.textContent = english ? "Check inputs" : "입력 확인";
+      costCell.textContent = "—";
+      continue;
+    }
     if (result.excess === null) {
-      planCell.textContent = "포함량 미입력";
+      planCell.textContent = english ? "Add limit" : "포함량 미입력";
     } else if (result.excess > 0) {
-      planCell.textContent = numbers.format(result.excess) + " 초과";
+      planCell.textContent = numbers.format(result.excess) + (english ? " over" : " 초과");
     } else {
-      planCell.textContent = "한도 내";
+      planCell.textContent = english ? "Covered" : "한도 내";
     }
     if (result.price !== null) {
       costCell.textContent = currency.format(result.price);
     } else if (result.excess > 0) {
-      costCell.textContent = "견적 필요";
+      costCell.textContent = english ? "Check rates" : "견적 필요";
     } else {
       costCell.textContent = "—";
     }
