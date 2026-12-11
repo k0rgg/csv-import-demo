@@ -1,0 +1,46 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Check overlapping order exports with DuckDB | Vox Light</title>
+<meta name="description" content="Find identical CSV repeats and conflicting order lines across files with a local DuckDB query. Download two example exports and runnable SQL.">
+<style>
+  :root { color: #172b2a; background: #f6f5ee; font: 17px/1.6 system-ui, sans-serif; }
+  main { max-width: 47rem; margin: auto; padding: 2rem 1rem 4rem; }
+  h1 { font: bold clamp(2rem,6vw,3.2rem)/1.08 Georgia,serif; }
+  h2 { font-size: 1.25rem; margin-top: 2rem; }
+  a { color: #125345; text-underline-offset: .17rem; }
+  table { border-collapse: collapse; width: 100%; background: #fffdf7; }
+  td, th { padding: .6rem .4rem; border-bottom: 1px solid #c9d3c9; text-align: left; }
+  pre { overflow: auto; background: #142f2c; padding: 1rem; color: #fff; }
+  aside { margin-top: 2rem; padding: .25rem 1.2rem 1rem; border-left: 3px solid #125345; background: #fffdf7; }
+  aside h2 { margin-top: 1rem; }
+</style>
+<main>
+  <a href="./">Vox Light / Order import demos</a>
+  <h1>Did the second CSV repeat an order or correct it?</h1>
+  <p>Two exports contain ten rows. Seven order lines are distinct by key. Keep the first value for every key and you could miss a correction from three lemon tarts to eight.</p>
+  <h2>Run the check locally</h2>
+  <p>Save both fictional exports and the query in the same folder. Open the DuckDB CLI there and run the command below. The query reads the CSVs directly.</p>
+  <p><a download href="sample-orders.csv">Original CSV</a> · <a download href="order-revisions.csv">Second CSV</a> · <a download href="order-check.sql">DuckDB SQL</a></p>
+  <pre><code>.read order-check.sql</code></pre>
+  <h2>Three keys appear twice</h2>
+  <table>
+    <thead><tr><th>Order / line</th><th>Copies</th><th>Variants</th><th>Finding</th></tr></thead>
+    <tbody>
+      <tr><td>B01 / 1</td><td>2</td><td>2</td><td>Review</td></tr>
+      <tr><td>B02 / 1</td><td>2</td><td>1</td><td>Repeat</td></tr>
+      <tr><td>B04 / 1</td><td>2</td><td>1</td><td>Repeat</td></tr>
+    </tbody>
+  </table>
+  <p>B02 repeats within the first file. B04 appears once in each. B01 has two different quantities for the same line, so the query flags it for review. The output includes source filenames to help trace the discrepancy.</p>
+  <p>The second CSV reorders the headers. <code>union_by_name</code> lines up the fields. <code>all_varchar</code> keeps the IDs <code>0001</code> and <code>1</code> distinct. The comparison uses text values, so quantities written as 02 and 2 also differ. Decide how to normalize each field before applying changes.</p>
+  <p>Tested with DuckDB 1.4.5. <a href="https://duckdb.org/docs/stable/data/csv/overview.html">DuckDB CSV reference</a></p>
+  <aside>
+    <h2>Need this for a recurring export?</h2>
+    <p>A CSV import pilot starts at US$120 for one file format and one destination. The proposed deliverables are a script, fictional test rows, a zero-new-rows replay and a check that stops on conflicting values.</p>
+    <a href="https://github.com/k0rgg/csv-import-demo/issues/new?template=technical-quote.yml">Request a quote</a> using fictional rows only. GitHub issues are public.
+    <p>For a self-service PostgreSQL example, try the <a href="./postgresql-csv.html">free row comparison</a>.</p>
+  </aside>
+</main>
+</html>

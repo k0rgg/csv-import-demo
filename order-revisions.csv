@@ -1,0 +1,5 @@
+line_id,order_id,sku,quantity,status,pickup_date
+1,B01,lemon-tart,8,confirmed,2026-12-12
+1,B04,seeded-loaf,4,confirmed,2026-12-13
+1,0001,seeded-loaf,2,confirmed,2026-12-13
+1,1,seeded-loaf,2,confirmed,2026-12-13
