@@ -1,0 +1,71 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="description" content="Try an offline example of a Gumroad sales import. Replay a lost response, preserve repeat purchases and update a refund using the sale ID.">
+<title>Gumroad sales → Airtable pilot · Vox Light</title>
+<style>
+  :root { color-scheme: light; background: #f7f6f3; color: #1c2330; font: 16px/1.55 system-ui,sans-serif; }
+  main { max-width: 48rem; margin: auto; padding: 2.25rem 1rem; }
+  h1 { margin: 0 0 .4rem; font-size: clamp(1.65rem,5vw,2.4rem); line-height: 1.18; }
+  h2 { margin-bottom: .45rem; font-size: 1.18rem; }
+  p { margin-top: 0; }
+  .note { color:#485363; }
+  table { width: 100%; border-collapse: collapse; background: white; font-size: .92rem; }
+  th, td { border: 1px solid #dce1ed; text-align: left; vertical-align: top; padding: .45rem .55rem; }
+  th { background: #eef2fa; font-weight: 650; }
+  details { margin-top: 1.2rem; }
+  summary { cursor: pointer; }
+  pre { overflow: auto; padding: 1rem; color:#f6f8ff; background:#212b3d; border-radius:.5rem; }
+  @media(max-width:460px) { th,td { padding:.36rem .28rem; font-size:.8rem; } }
+  body { margin:0 }
+  main { padding:2rem 1rem 4rem }
+  a { color:#005c52; text-underline-offset:.18rem }
+  .quote { margin:1.5rem 0; padding:1.1rem 1.25rem; background:#dfefe8; border-radius:.7rem }
+  .quote h2 { margin:0 0 .5rem }
+  .cta { display:inline-block; padding:.7rem 1rem; border-radius:.4rem; font-weight:600; color:white; background:#005c52; text-decoration:none }
+  .scroll { overflow:auto }
+  .note,small { display:block; color:#475664 }
+  small { margin:.7rem 0 0 }
+  pre { font-size:.88rem }
+</style>
+<main>
+  <p><a href="./">Vox Light</a> &nbsp; / &nbsp; Sales automation</p>
+  <h1>Import Gumroad sales into Airtable without counting retries twice</h1>
+  <p class="note">This example uses three fictional sales and simulates an Airtable write in SQLite. It makes no API calls.</p>
+  <h2>What if the connection drops after a write?</h2>
+  <p>Gumroad sale ID is the merge key. Two legitimate purchases by the same email stay separate. A refund updates the existing sale.</p>
+  <table><thead><tr><th scope="col">Run</th><th scope="col">Rows</th></tr></thead><tbody><tr><td>First page written. Response lost before the cursor was saved.</td><td>2</td></tr><tr><td>First page retried, then the second page loaded.</td><td>3</td></tr><tr><td>A later snapshot marks the first sale refunded.</td><td>3</td></tr></tbody></table>
+  <h2>Final mock table</h2>
+  <div class="scroll" tabindex="0" role="region" aria-label="Three sample sales"><table><thead><tr><th scope="col">Sale ID</th><th scope="col">API price</th><th scope="col">Currency</th><th scope="col">Product</th><th scope="col">Refunded</th></tr></thead><tbody><tr><td>sale-test-01</td><td>1600</td><td>USD</td><td>p-planner</td><td>Yes</td></tr><tr><td>sale-test-02</td><td>2400</td><td>JPY</td><td>p-grid</td><td>No</td></tr><tr><td>sale-test-03</td><td>1400</td><td>EUR</td><td>p-planner</td><td>No</td></tr></tbody></table></div>
+  <p class="note">Prices are the original integer values in the test data. No currency conversion is applied.</p>
+  <p><a href="sales-replay.py" download>Download the Python replay</a> and run <code>python3 sales-replay.py</code>. The checks use the standard library. Expect row counts of 2, 3 and 3.</p>
+  <details><summary>View proposed Airtable request</summary><pre>{
+  &quot;performUpsert&quot;: {
+    &quot;fieldsToMergeOn&quot;: [
+      &quot;Gumroad Sale ID&quot;
+    ]
+  },
+  &quot;records&quot;: [
+    {
+      &quot;fields&quot;: {
+        &quot;Gumroad Sale ID&quot;: &quot;sale-test-01&quot;,
+        &quot;Buyer Email&quot;: &quot;repeat-buyer@example.test&quot;,
+        &quot;Sale UTC&quot;: &quot;2026-12-11T07:15:00Z&quot;,
+        &quot;API Price&quot;: 1600,
+        &quot;Currency&quot;: &quot;USD&quot;,
+        &quot;Product ID&quot;: &quot;p-planner&quot;,
+        &quot;Refunded&quot;: false
+      }
+    }
+  ]
+}</pre></details>
+  <section class="quote">
+    <h2>One-store pilot · estimated US$125</h2>
+    <p>Test one store and one Airtable table with a small, agreed sample. Compare the sale IDs, timestamps, amounts and currencies to the source. Run it twice and verify that refunds update the right row without creating duplicates.</p>
+    <p>Full history and scheduled syncs are separate projects. We agree on scope, price and payment timing before work begins.</p>
+    <a class="cta" href="https://github.com/k0rgg/csv-import-demo/issues/new?title=Gumroad+to+Airtable+pilot+inquiry&amp;body=Public+request.+Use+fictional+examples+only.+Leave+out+credentials%2C+customer+records+and+private+links.%0A%0AApproximate+sales+volume+per+month%3A+%0AFields+to+sync%3A+%0AExpected+result%3A+%0ABudget+and+currency%3A+%0ATarget+date%3A+">Request a pilot quote</a>
+    <small>This opens a public GitHub issue draft. Describe the fields and expected result with fictional examples. Keep credentials and customer data private.</small>
+  </section>
+</main>
+</html>
