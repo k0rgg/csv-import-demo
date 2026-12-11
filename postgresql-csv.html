@@ -1,10 +1,10 @@
 <!doctype html>
-<html lang="ko">
+<html lang="en">
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <meta name="description" content="PostgreSQL 18.7에서 재현한 CSV 반복 적재 사례를 증상별로 확인하세요.">
-  <title>CSV 반복 적재 키트</title>
+  <meta name="description" content="Try a read-only SQL check for swapped quantities, missing orders and extra rows after a CSV import in Supabase or PostgreSQL.">
+  <title>Check a CSV import in Supabase or PostgreSQL | Vox Light</title>
   <style>
     :root {
       color-scheme: light;
@@ -34,13 +34,70 @@
     .result { display: block; margin: .8rem 0; padding: .65rem .8rem; background: #e9efe7; border-left: .2rem solid var(--accent); }
     code { font-family: ui-monospace, monospace; color: #194536; overflow-wrap: anywhere; }
     footer { font-size: .9rem; }
+    pre { overflow: auto; background: #132e2b; padding: 1rem; border-radius: .5rem; line-height: 1.55; }
+    pre code { color: #f5faf7; font-size: .87rem; }
+    table { width: 100%; border-collapse: collapse; text-align: left; }
+    th, td { padding: .5rem; border-bottom: 1px solid var(--line); }
+    button { background: var(--accent); color: white; font: inherit; padding: .45rem 1rem; border-radius: .4rem; border: 0; cursor: pointer; }
+    #ko { border-top: 2px solid var(--ink); padding-top: 1.5rem; margin-top: 2.5rem; }
     @media (max-width: 36rem) { main { padding-top: 2.2rem; } }
   </style>
 </head>
 <body>
   <main>
     <header>
-      <h1>CSV 반복 적재 키트</h1>
+      <a href="#ko" lang="ko">한국어 예제</a>
+      <h1>Did the right orders get the right quantities?</h1>
+      <p>Both sides of this CSV import have two orders and seven items. The totals match, yet both orders are wrong. Try the example in the Supabase SQL Editor or PostgreSQL.</p>
+    </header>
+    <section aria-labelledby="check">
+      <h2 id="check">Compare the rows by order ID</h2>
+      <p>The query reads four fictional rows. You can run it as written without creating a table or uploading a file.</p>
+      <button type="button" id="copy">Copy SQL</button>
+      <span id="feedback" role="status"></span>
+      <pre><code id="sql">WITH expected(order_id, qty) AS (
+  VALUES ('A01', 2), ('A02', 5)
+), imported(order_id, qty) AS (
+  VALUES ('A01', 5), ('A02', 2)
+)
+SELECT order_id, e.qty AS expected_qty, i.qty AS imported_qty,
+       CASE WHEN e.order_id IS NULL THEN 'extra'
+            WHEN i.order_id IS NULL THEN 'missing'
+            ELSE 'changed' END AS problem
+FROM expected e
+FULL JOIN imported i USING (order_id)
+WHERE e.order_id IS NULL OR i.order_id IS NULL
+   OR e.qty IS DISTINCT FROM i.qty
+ORDER BY order_id;</code></pre>
+      <table>
+        <thead><tr><th>Order</th><th>Expected</th><th>Imported</th><th>Problem</th></tr></thead>
+        <tbody>
+          <tr><td>A01</td><td>2</td><td>5</td><td>Changed</td></tr>
+          <tr><td>A02</td><td>5</td><td>2</td><td>Changed</td></tr>
+        </tbody>
+      </table>
+      <p>Change the second imported ID to <code>A03</code>. You should now see one changed order, one missing order and one extra order. Restore the IDs and quantities to match the expected rows and the result is empty.</p>
+      <h2>Before you use your own tables</h2>
+      <p>Compare the same batch on both sides. Check that each key is unique and non-null. For multi-line orders, join on both order ID and line ID. Duplicates can multiply rows in the join.</p>
+      <p><code>FULL JOIN</code> keeps unmatched keys. <code>IS DISTINCT FROM</code> also catches a quantity changing from a value to NULL. If your Supabase client applies row-level security, confirm which records the current role can see before calling a row missing.</p>
+      <p>Read the <a href="https://supabase.com/docs/guides/database/import-data">Supabase import guide</a> and <a href="https://www.postgresql.org/docs/18/functions-comparison.html">PostgreSQL comparison reference</a>.</p>
+      <h2>More checks for recurring imports</h2>
+      <p>Our <a href="https://vividly545.gumroad.com/l/postgresql-csv-kit">PostgreSQL CSV Import Kit ($59)</a> includes 50 cases, 10 runnable PostgreSQL checks and a staging example. English and Korean editions are included.</p>
+    </section>
+    <script>
+      document.querySelector('#copy').addEventListener('click', async () => {
+        const feedback = document.querySelector('#feedback');
+        try {
+          await navigator.clipboard.writeText(document.querySelector('#sql').textContent);
+          feedback.textContent = 'SQL copied.';
+        } catch {
+          feedback.textContent = 'Select the SQL below and copy it manually.';
+        }
+      });
+    </script>
+    <section id="ko" lang="ko">
+    <header>
+      <h2>CSV 반복 적재 키트</h2>
       <p>주문·정산 파일을 본 테이블에 반영하기 전에 헤더 순서, 중복 키, 주문별 값을 확인하세요. 가상 주문 데이터로 재현한 사례 3건입니다.</p>
     </header>
 
@@ -82,6 +139,7 @@
       <p>사례 50건과 재현 SQL은 전체 키트에 담았습니다. <a href="https://vividly545.gumroad.com/l/postgresql-csv-kit">PostgreSQL CSV 반복 적재 키트</a></p>
       <p>검증 환경 PostgreSQL 18.7 · psql · 2026년 12월 12일</p>
     </footer>
+    </section>
   </main>
 </body>
 </html>
