@@ -1,0 +1,39 @@
+name: Scoped technical quote
+description: Describe a CSV, n8n, or automation cost problem for a fixed-scope quote.
+title: "Technical quote request"
+body:
+  - type: markdown
+    attributes:
+      value: |
+        This issue is public. Use fictional examples and omit credentials, customer data, and internal URLs. A request starts a discussion about scope and pricing.
+  - type: dropdown
+    id: request
+    attributes:
+      label: What would you like priced?
+      options:
+        - CSV import pilot · one file format and one destination
+        - PostgreSQL CSV kit · case library, SQL, and checklist
+        - Self-hosted n8n diagnostic · one reproducible symptom
+        - Automation cost review · one workflow across three platforms
+        - Automation change brief · your current tools and decisions
+    validations:
+      required: true
+  - type: textarea
+    id: problem
+    attributes:
+      label: Problem and expected result
+      description: List the tools, versions, and one result we can check. Use fictional rows or redact your logs.
+    validations:
+      required: true
+  - type: input
+    id: budget
+    attributes:
+      label: Budget and currency
+    validations:
+      required: true
+  - type: input
+    id: deadline
+    attributes:
+      label: Target delivery date
+    validations:
+      required: true
