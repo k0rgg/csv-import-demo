@@ -10,6 +10,10 @@ python3 import_orders.py sample-orders.csv --db prep.sqlite --day 2026-12-12
 
 The first run adds five unique lines and skips one identical repeat. The prep list has five lemon tarts and two seeded loaves. Running the same command again adds zero lines. A changed line under a stored order ID and line ID stops the batch and rolls back new rows in that batch.
 
+## Request a quote
+
+I can adapt this approach to one order export and one report. Share the current workflow, the output you need, your budget, and your deadline in the [CSV automation request form](https://github.com/k0rgg/csv-import-demo/issues/new?template=csv-automation.yml). The form is public. Use fictional examples and remove customer data and credentials.
+
 ## GitHub Pages
 
 Publish this directory as the root of a GitHub repository using Pages and **Deploy from a branch**. The page uses relative links so it also works at a project URL under `github.io`.
