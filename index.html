@@ -51,6 +51,16 @@ output{display:block;color:#5d361c;font-weight:650;min-height:50px}
 </div>
 <p><a href="./sample-orders.csv" download>Sample CSV</a> · <a href="./import_orders.py" download>Python source</a></p>
 <p><a href="https://github.com/k0rgg/csv-import-demo/issues/new?template=csv-automation.yml">Request a CSV automation quote</a></p>
+<section aria-labelledby="resources" style="margin-top:18px">
+<h2 id="resources">Related technical demos</h2>
+<ul>
+<li><a href="./postgresql-csv.html">PostgreSQL CSV import checks</a> · headers, duplicate keys, and reconciliation</li>
+<li><a href="./n8n-diagnostics.html">Self-hosted n8n diagnostics</a> · version-specific incidents and checks</li>
+<li><a href="./automation-cost.html">Automation usage calculator</a> · compare Zapier, Make, and n8n</li>
+</ul>
+<p><a href="https://github.com/k0rgg/csv-import-demo/issues/new?template=technical-quote.yml">Request a scoped technical quote</a></p>
+</section>
+
 </main>
 <script type="application/json" id="data">{"input": "order_id,line_id,pickup_date,sku,quantity,status\nB01,1,2026-12-12,lemon-tart,3,confirmed\nB01,2,2026-12-12,seeded-loaf,2,confirmed\nB02,1,2026-12-12,lemon-tart,2,confirmed\nB02,1,2026-12-12,lemon-tart,2,confirmed\nB03,1,2026-12-12,lemon-tart,9,cancelled\nB04,1,2026-12-13,seeded-loaf,4,confirmed\n", "initial": {"pickup_date": "2026-12-12", "added_lines": 5, "skipped_repeats": 1, "prep_units": {"lemon-tart": 5, "seeded-loaf": 2}}, "repeat": {"pickup_date": "2026-12-12", "added_lines": 0, "skipped_repeats": 6, "prep_units": {"lemon-tart": 5, "seeded-loaf": 2}}, "conflict": {"message": "stored line B01/1 differs; review the order change", "input": "order_id,line_id,pickup_date,sku,quantity,status\nB05,1,2026-12-12,seeded-loaf,7,confirmed\nB01,1,2026-12-12,lemon-tart,8,confirmed\n"}, "retained": {"lemon-tart": 5, "seeded-loaf": 2}}</script>
 <script>

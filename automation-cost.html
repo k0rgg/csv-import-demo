@@ -1,0 +1,127 @@
+<!doctype html>
+<html lang="ko">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>자동화 사용량·비용 비교</title>
+  <script src="automation-cost-model.js" defer></script>
+  <script src="automation-cost-app.js" defer></script>
+  <style>
+    :root { color-scheme: light; font-family: system-ui, "Apple SD Gothic Neo", sans-serif; color: #19243f; background: #f3f5ff; }
+    * { box-sizing: border-box; }
+    body { margin: 0; line-height: 1.6; }
+    main { max-width: 68rem; margin: auto; padding: 3rem 1.2rem; }
+    header { border-bottom: 2px solid #1e2854; margin-bottom: 1.25rem; padding: .5rem 0 1.2rem; }
+    h1 { margin: 0; font-size: clamp(2rem, 6vw, 3.55rem); line-height: 1.12; letter-spacing: -.055em; }
+    h2 { font-size: 1.23rem; margin: 0 0 .8rem; }
+    p { margin: .35rem 0 .85rem; }
+    header p, small, .help { color: #4e5874; }
+    .layout { display: grid; grid-template-columns: minmax(15rem, 1fr) minmax(23rem, 1.55fr); gap: 1rem; align-items: start; }
+    section { min-width: 0; padding: 1rem 1.1rem; background: #fff; border: 1px solid #c6cce1; border-radius: .7rem; }
+    label { display: block; font-weight: 650; font-size: .9rem; }
+    input, select { font: inherit; width: 100%; padding: .35rem .5rem; border: 1px solid #9ca8c8; border-radius: .32rem; background: #fff; color: #19243f; }
+    input[aria-invalid="true"], input:invalid { border-color: #9a3036; }
+    .fields { display: grid; grid-template-columns: 1fr 1fr; gap: .65rem; margin: .85rem 0; }
+    .quotes { margin-top: 1rem; }
+    .quote-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: .75rem; }
+    fieldset { min-width: 0; padding: .55rem .7rem .7rem; border: 1px solid #c6cce1; border-radius: .4rem; }
+    legend { padding: 0 .25rem; font-weight: 700; }
+    fieldset label + label { margin-top: .4rem; }
+    .currency { width: min(100%, 11rem); margin-bottom: .65rem; }
+    .table-wrap { overflow-x: auto; }
+    table { width: 100%; border-collapse: collapse; font-size: .9rem; line-height: 1.45; }
+    th, td { border-bottom: 1px solid #dbe0ef; padding: .65rem .35rem; text-align: left; }
+    thead { background: #e9edff; }
+    .usage { font-weight: 750; font-variant-numeric: tabular-nums; }
+    .result-note, .help, footer { font-size: .88rem; }
+    #usage-error { color: #982934; min-height: 1.42em; margin-bottom: 0; font-size: .9rem; }
+    footer { margin-top: 1rem; }
+    a { color: #293c97; text-underline-offset: .18em; }
+    :focus-visible { outline: .15rem solid #5261d1; outline-offset: .15rem; }
+    @media (max-width: 45rem) { .layout { grid-template-columns: minmax(0, 1fr); } }
+    @media (max-width: 27rem) { .quote-grid { grid-template-columns: minmax(0, 1fr); } }
+  </style>
+</head>
+<body>
+  <main>
+    <header>
+      <h1>자동화 사용량·비용 비교</h1>
+      <p>같은 월간 작업량을 Zapier Classic, Make, n8n의 과금 단위로 계산합니다.</p>
+    </header>
+    <noscript><p>계산을 사용하려면 브라우저에서 JavaScript를 켜세요.</p></noscript>
+    <form id="calculator">
+      <div class="layout">
+        <section aria-labelledby="inputs">
+          <h2 id="inputs">월간 작업량</h2>
+          <label for="example">입력 예제</label>
+          <select id="example">
+            <option value="webhook">웹훅 100회</option>
+            <option value="polling">15분마다 확인 · 30일</option>
+            <option value="branches">분기와 반복이 있는 작업</option>
+            <option value="custom">직접 입력</option>
+          </select>
+          <div class="fields">
+            <label>최상위 실행
+              <input name="runs" type="number" min="0" step="1" required value="100">
+            </label>
+            <label>결과 없는 폴링
+              <input name="emptyPolls" type="number" min="0" step="1" required value="0">
+            </label>
+            <label>Zapier 과금 액션
+              <input name="zapierActions" type="number" min="0" step="1" required value="200">
+            </label>
+            <label>Make 후속 작업
+              <input name="makeOperations" type="number" min="0" step="1" required value="200">
+            </label>
+          </div>
+          <p class="help">실행은 워크플로를 시작한 트리거 수입니다. 액션과 후속 작업에는 분기·반복으로 실제 과금된 횟수를 입력하세요.</p>
+          <p id="usage-error" role="status"></p>
+        </section>
+        <section aria-labelledby="result-heading" aria-live="polite">
+          <h2 id="result-heading">월간 예상 사용량</h2>
+          <div class="table-wrap">
+            <table>
+              <thead><tr><th scope="col">플랫폼</th><th scope="col">사용량</th><th scope="col">요금제</th><th scope="col">월 비용</th></tr></thead>
+              <tbody>
+                <tr data-platform="zapier"><th scope="row">Zapier <small>tasks</small></th><td class="usage">—</td><td class="plan">—</td><td class="cost">—</td></tr>
+                <tr data-platform="make"><th scope="row">Make <small>credits</small></th><td class="usage">—</td><td class="plan">—</td><td class="cost">—</td></tr>
+                <tr data-platform="n8n"><th scope="row">n8n <small>executions</small></th><td class="usage">—</td><td class="plan">—</td><td class="cost">—</td></tr>
+              </tbody>
+            </table>
+          </div>
+          <p class="result-note">비용은 포함량 이내일 때 입력한 월 요금을 표시합니다. 초과하면 해당 플랜의 추가 요금이나 상위 플랜 견적이 필요합니다.</p>
+        </section>
+      </div>
+      <section class="quotes" aria-labelledby="quote-heading">
+        <h2 id="quote-heading">확인한 요금제 입력</h2>
+        <p class="help">같은 통화와 결제 주기의 월 환산 금액을 입력하세요. 통화 선택은 표시 단위만 바꿉니다.</p>
+        <label class="currency">통화
+          <select name="currency">
+            <option value="KRW">KRW · 원</option>
+            <option value="USD">USD · 달러</option>
+            <option value="EUR">EUR · 유로</option>
+          </select>
+        </label>
+        <div class="quote-grid">
+          <fieldset><legend>Zapier Classic</legend>
+            <label>월 포함량 <input name="zapierAllowance" type="number" min="0" step="1"></label>
+            <label>월 요금 <input name="zapierPrice" type="number" min="0" step="0.01"></label>
+          </fieldset>
+          <fieldset><legend>Make</legend>
+            <label>월 포함량 <input name="makeAllowance" type="number" min="0" step="1"></label>
+            <label>월 요금 <input name="makePrice" type="number" min="0" step="0.01"></label>
+          </fieldset>
+          <fieldset><legend>n8n</legend>
+            <label>월 포함량 <input name="n8nAllowance" type="number" min="0" step="1"></label>
+            <label>월 요금 <input name="n8nPrice" type="number" min="0" step="0.01"></label>
+          </fieldset>
+        </div>
+      </section>
+    </form>
+    <footer>
+      <p>Make 계산은 표준 비AI 모듈을 기준으로 합니다. Zapier 특수 단가, AI 토큰, 실행 시간 과금은 실제 사용량과 견적에서 확인하세요.</p>
+      <p>과금 기준 · <a href="https://help.zapier.com/hc/en-us/articles/8496196837261-How-is-task-usage-measured-in-Zapier">Zapier</a> · <a href="https://help.make.com/operations">Make</a> · <a href="https://docs.n8n.io/build/understand-workflows/understand-executions.md">n8n</a> · 2026년 12월 12일 확인</p>
+    </footer>
+  </main>
+</body>
+</html>

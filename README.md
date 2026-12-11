@@ -14,6 +14,13 @@ The first run adds five unique lines and skips one identical repeat. The prep li
 
 I can adapt this approach to one order export and one report. Share the current workflow, the output you need, your budget, and your deadline in the [CSV automation request form](https://github.com/k0rgg/csv-import-demo/issues/new?template=csv-automation.yml). The form is public. Use fictional examples and remove customer data and credentials.
 
+## Related technical demos
+
+- [PostgreSQL CSV import checks](https://k0rgg.github.io/csv-import-demo/postgresql-csv.html)
+- [Self-hosted n8n diagnostics](https://k0rgg.github.io/csv-import-demo/n8n-diagnostics.html)
+- [Zapier, Make, and n8n usage calculator](https://k0rgg.github.io/csv-import-demo/automation-cost.html)
+- [Scoped technical quote request](https://github.com/k0rgg/csv-import-demo/issues/new?template=technical-quote.yml)
+
 ## GitHub Pages
 
 Publish this directory as the root of a GitHub repository using Pages and **Deploy from a branch**. The page uses relative links so it also works at a project URL under `github.io`.

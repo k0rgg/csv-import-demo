@@ -1,0 +1,86 @@
+<!doctype html>
+<html lang="ko">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="PostgreSQL 18.7에서 재현한 CSV 반복 적재 사례를 증상별로 확인하세요.">
+  <title>CSV 반복 적재 키트</title>
+  <style>
+    :root {
+      color-scheme: light;
+      --paper: #f6f5ee;
+      --ink: #172b2a;
+      --muted: #4c605d;
+      --line: #c9d3c9;
+      --accent: #125345;
+      --panel: #fffdf7;
+      font-family: system-ui, "Apple SD Gothic Neo", "Malgun Gothic", sans-serif;
+    }
+    * { box-sizing: border-box; }
+    body { margin: 0; background: var(--paper); color: var(--ink); line-height: 1.65; }
+    main { max-width: 49rem; margin: auto; padding: 4rem 1.5rem 3rem; }
+    header { padding-bottom: 2rem; border-bottom: 2px solid var(--ink); }
+    header p, footer p { max-width: 39rem; margin-bottom: 0; color: var(--muted); }
+    h1 { margin: 0; font-size: clamp(2rem, 7vw, 3.5rem); line-height: 1.18; letter-spacing: -.055em; }
+    h2 { margin: 1.75rem 0 .8rem; font-size: 1.25rem; }
+    details { margin-bottom: .75rem; background: var(--panel); border: 1px solid var(--line); border-radius: .5rem; }
+    summary { padding: 1rem 1.15rem; font-weight: 700; cursor: pointer; }
+    summary::marker { color: var(--accent); }
+    summary:hover { color: var(--accent); }
+    a { color: var(--accent); text-underline-offset: .2em; }
+    :focus-visible { outline: 2px solid var(--accent); outline-offset: 4px; }
+    .case { padding: 0 1.2rem 1.15rem; }
+    .case p { margin: 0 0 .6rem; }
+    .result { display: block; margin: .8rem 0; padding: .65rem .8rem; background: #e9efe7; border-left: .2rem solid var(--accent); }
+    code { font-family: ui-monospace, monospace; color: #194536; overflow-wrap: anywhere; }
+    footer { font-size: .9rem; }
+    @media (max-width: 36rem) { main { padding-top: 2.2rem; } }
+  </style>
+</head>
+<body>
+  <main>
+    <header>
+      <h1>CSV 반복 적재 키트</h1>
+      <p>주문·정산 파일을 본 테이블에 반영하기 전에 헤더 순서, 중복 키, 주문별 값을 확인하세요. 가상 주문 데이터로 재현한 사례 3건입니다.</p>
+    </header>
+
+    <section aria-labelledby="cases-title">
+      <h2 id="cases-title">증상별 사례</h2>
+
+      <details open data-case="CSV-006">
+        <summary>성공으로 표시됐는데 값이 다른 열에 들어갔어요</summary>
+        <div class="case">
+          <p><code>HEADER true</code>는 헤더를 건너뜁니다. 두 열이 모두 문자열이면 순서가 바뀌어도 적재가 성공할 수 있습니다.</p>
+          <p class="result">주문 ID 열에 <code>tea</code> 저장 · <code>HEADER MATCH</code> 적용 시 <code>22P04</code></p>
+          <p>적재 전에 헤더의 열 이름과 순서를 대상 열 목록과 비교하세요.</p>
+          <a href="https://www.postgresql.org/docs/18/sql-copy.html">PostgreSQL COPY 문서</a>
+        </div>
+      </details>
+
+      <details data-case="CSV-002">
+        <summary>같은 파일을 다시 올리니 중복 키 오류가 났어요</summary>
+        <div class="case">
+          <p>이미 적재한 주문 ID를 다시 삽입하면 기본 키 충돌이 발생합니다.</p>
+          <p class="result">일반 삽입 <code>23505</code> · 동일 배치 재시도 시 신규 <code>0</code>행</p>
+          <p>같은 키의 값까지 일치하는 행만 건너뛰고, 값이 달라진 행은 정정 여부를 확인하세요.</p>
+          <a href="https://www.postgresql.org/docs/18/sql-insert.html">PostgreSQL INSERT 문서</a>
+        </div>
+      </details>
+
+      <details data-case="CSV-009">
+        <summary>행수와 합계는 맞는데 주문별 수량이 달라요</summary>
+        <div class="case">
+          <p>두 주문의 수량을 서로 바꾸면 전체 행수와 합계가 그대로 유지됩니다.</p>
+          <p class="result">양쪽 <code>2</code>행, 합계 <code>7</code> · 키별 비교에서 차이 <code>2</code>건</p>
+          <p>원본과 적재 결과를 주문 키로 연결하고 값을 행 단위로 대조하세요.</p>
+          <a href="https://www.postgresql.org/docs/18/functions-comparison.html">PostgreSQL 비교 연산자 문서</a>
+        </div>
+      </details>
+    </section>
+
+    <footer>
+      <p>검증 환경 PostgreSQL 18.7 · psql · 2026년 12월 12일</p>
+    </footer>
+  </main>
+</body>
+</html>
