@@ -19,6 +19,7 @@ I can adapt this approach to one order export and one report. Share the current 
 - [PostgreSQL CSV import checks](https://k0rgg.github.io/csv-import-demo/postgresql-csv.html)
 - [Self-hosted n8n diagnostics](https://k0rgg.github.io/csv-import-demo/n8n-diagnostics.html)
 - [Zapier, Make, and n8n usage calculator](https://k0rgg.github.io/csv-import-demo/automation-cost.html)
+- [Automation change brief](https://k0rgg.github.io/csv-import-demo/automation-brief.html)
 - [Scoped technical quote request](https://github.com/k0rgg/csv-import-demo/issues/new?template=technical-quote.yml)
 
 ## GitHub Pages
