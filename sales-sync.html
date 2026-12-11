@@ -3,7 +3,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <meta name="description" content="Try an offline example of a Gumroad sales import. Replay a lost response, preserve repeat purchases and update a refund using the sale ID.">
-<title>Gumroad sales → Airtable pilot · Vox Light</title>
+<title>Retrying a sales import in Python and SQLite · Vox Light</title>
 <style>
   :root { color-scheme: light; background: #f7f6f3; color: #1c2330; font: 16px/1.55 system-ui,sans-serif; }
   main { max-width: 48rem; margin: auto; padding: 2.25rem 1rem; }
@@ -28,18 +28,77 @@
   .note,small { display:block; color:#475664 }
   small { margin:.7rem 0 0 }
   pre { font-size:.88rem }
+  .replay { background:#fff; padding:1.2rem; border:1px solid #d8e1e6; border-radius:.9rem; margin:1.4rem 0 }
+  .replay h2 { margin:0 0 .65rem }
+  .replay fieldset { border:0; padding:0; margin:0 0 .9rem; min-width:0 }
+  .replay legend { padding:0 0 .4rem; font-weight:650 }
+  .modes { display:flex; gap:.4rem; flex-wrap:wrap }
+  .modes label { display:flex; gap:.4rem; align-items:center; margin:0; padding:.55rem .75rem; border:1px solid #bdc9cf; border-radius:.45rem; cursor:pointer; font-size:.95rem }
+  .modes input { margin:0; accent-color:#005c52 }
+  .modes label:has(:checked) { border-color:#005c52; background:#daefe9; color:#004d45; font-weight:600 }
+  .modes label:focus-within { outline:2px solid #2654b5; outline-offset:2px }
+  .flow { display:grid; grid-template-columns:repeat(4,1fr); border:1px solid #d9e0e7; border-radius:.55rem; overflow:hidden; padding:0; list-style:none; margin:.8rem 0 }
+  .flow li { background:#edf2f8; padding:.65rem .7rem; font-size:.85rem; text-align:center }
+  .flow li:last-child { background:#163343; color:white }
+  .flow b { display:block; font-size:1.9rem; line-height:1.25; font-variant-numeric:tabular-nums }
+  .replay output { display:block }
+  #outcome { margin:0 }
+  .recipe { display:flex; justify-content:space-between; align-items:center; gap:.8rem; flex-wrap:wrap; margin-top:.8rem }
+  .recipe a { font-weight:600 }
+  @media(max-width:540px) { .flow { grid-template-columns:1fr 1fr } .replay { padding:1rem } .modes label { flex:1 0 9rem } }
 </style>
 <main>
   <p><a href="./">Vox Light</a> &nbsp; / &nbsp; Sales automation</p>
-  <h1>Import Gumroad sales into Airtable without counting retries twice</h1>
-  <p class="note">This example uses three fictional sales and simulates an Airtable write in SQLite. It makes no API calls.</p>
-  <h2>What if the connection drops after a write?</h2>
-  <p>Gumroad sale ID is the merge key. Two legitimate purchases by the same email stay separate. A refund updates the existing sale.</p>
+  <h1>Three sales, one lost response. How many rows survive the retry?</h1>
+  <p>A buyer places two orders. Both reach the database, but the connection drops before the importer saves its place. It retries both orders, loads a third sale from another buyer, then receives a refund for the first order.</p>
+  <p class="note">This Python example models a Gumroad to Airtable sync in SQLite. All three sales are fictional. No account, file upload or live API is needed.</p>
+  <section class="replay" aria-labelledby="compare">
+    <h2 id="compare">Compare three ways to store the same events</h2>
+    <fieldset id="controls" hidden>
+      <legend>What identifies an existing row?</legend>
+      <div class="modes">
+        <label><input type="radio" name="key" value="sale_id" checked>Sale ID</label>
+        <label><input type="radio" name="key" value="email">Buyer email</label>
+        <label><input type="radio" name="key" value="append">Always append</label>
+      </div>
+    </fieldset>
+    <div id="counts" hidden aria-live="polite" aria-atomic="true">
+      <ol class="flow" aria-label="Rows stored after each write">
+        <li>First write<b></b></li><li>Retry<b></b></li><li>Next page<b></b></li><li>Refund<b></b></li>
+      </ol>
+      <p id="outcome"></p>
+    </div>
+    <noscript>Final row counts from the Python example are 3 with sale ID, 2 with email, and 6 with append-only writes.</noscript>
+    <div class="recipe"><a download href="sales-replay.py">Download the Python example</a><a href="https://github.com/k0rgg/csv-import-demo/blob/main/sales-replay.py">Read the source</a></div>
+  </section>
+  <script>
+    // Captured from python3 sales-replay.py --compare. No customer data is collected.
+    const recordings = {
+      sale_id: [[2,2,3,3], '3 rows. Both purchases survive. Retrying the first page updates the same two rows, and the refund changes only sale 01.'],
+      email: [[1,1,2,2], '2 rows. Both purchases use the same email, so sale 02 overwrites sale 01. The refund then overwrites sale 02. One purchase is missing.'],
+      append: [[2,4,5,6], '6 rows. The retry adds two duplicates. The refund gets its own row and leaves the original sale marked as paid.']
+    };
+    const controls = document.querySelector('#controls');
+    function showResult() {
+      const [steps, message] = recordings[controls.querySelector(':checked').value];
+      document.querySelectorAll('.flow b').forEach((node,index) => node.textContent = steps[index]);
+      document.querySelector('#outcome').textContent = message;
+    }
+    controls.addEventListener('change', showResult);
+    showResult();
+    controls.hidden = document.querySelector('#counts').hidden = false;
+  </script>
+  <h2>Reproduce the comparison in SQLite</h2>
+  <p>Save the script in an empty directory and run it with Python 3.8+ and SQLite 3.24+. It uses only the standard library and creates a fresh in-memory database for each case.</p>
+  <pre><code>python3 sales-replay.py --compare</code></pre>
+  <p>Each run executes the same insert. A unique index determines which row SQLite updates on conflict. With no index, every insert succeeds and the table grows. The JSON shows the row count after each write and the final sale IDs with a refund flag of 0 or 1.</p>
+  <h2>Use the sale ID for this import</h2>
+  <p>The full example uses <code>ON CONFLICT(sale_id)</code> and records progress after each successful page. It handles duplicate delivery in the order shown. A production sync also needs a rule for updates that arrive out of order, so an old event cannot undo a refund.</p>
   <table><thead><tr><th scope="col">Run</th><th scope="col">Rows</th></tr></thead><tbody><tr><td>First page written. Response lost before the cursor was saved.</td><td>2</td></tr><tr><td>First page retried, then the second page loaded.</td><td>3</td></tr><tr><td>A later snapshot marks the first sale refunded.</td><td>3</td></tr></tbody></table>
-  <h2>Final mock table</h2>
+  <h2>Final mock table using sale ID</h2>
   <div class="scroll" tabindex="0" role="region" aria-label="Three sample sales"><table><thead><tr><th scope="col">Sale ID</th><th scope="col">API price</th><th scope="col">Currency</th><th scope="col">Product</th><th scope="col">Refunded</th></tr></thead><tbody><tr><td>sale-test-01</td><td>1600</td><td>USD</td><td>p-planner</td><td>Yes</td></tr><tr><td>sale-test-02</td><td>2400</td><td>JPY</td><td>p-grid</td><td>No</td></tr><tr><td>sale-test-03</td><td>1400</td><td>EUR</td><td>p-planner</td><td>No</td></tr></tbody></table></div>
   <p class="note">Prices are the original integer values in the test data. No currency conversion is applied.</p>
-  <p><a href="sales-replay.py" download>Download the Python replay</a> and run <code>python3 sales-replay.py</code>. The checks use the standard library. Expect row counts of 2, 3 and 3.</p>
+  <p>Run <code>python3 sales-replay.py</code> without the flag to see the proposed request and assertions. This version groups the retry and next page into one checkpoint, so its three counts are 2, 3 and 3.</p>
   <details><summary>View proposed Airtable request</summary><pre>{
   &quot;performUpsert&quot;: {
     &quot;fieldsToMergeOn&quot;: [

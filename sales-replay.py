@@ -1,5 +1,7 @@
 """Check the sale mapping and replay behavior with synthetic records and SQLite."""
 
+import argparse
+from contextlib import closing
 from datetime import datetime, timezone
 import json
 import re
@@ -45,14 +47,53 @@ def fixture(sale_id, email, created_at, price, currency, product_id, refunded=Fa
                 currency=currency, product_id=product_id, refunded=refunded)
 
 
-def main():
+def example_sales():
     first = fixture('sale-test-01', 'repeat-buyer@example.test', '2026-12-10T23:15:00-08:00', 1600, 'usd', 'p-planner')
     second = fixture('sale-test-02', 'repeat-buyer@example.test', '2026-12-11T01:00:00Z', 2400, 'jpy', 'p-grid')
     third = fixture('sale-test-03', 'another-buyer@example.test', '2026-12-10T15:25:00Z', 1400, 'eur', 'p-planner')
+    return first, second, third
+
+
+def compare_keys():
+    """Replay the same four writes with three different SQLite constraints."""
+    first, second, third = example_sales()
+    batches = [[first, second], [first, second], [third], [dict(first, refunded=True)]]
+    results = {}
+    for mode, index in [
+        ('sale_id', 'CREATE UNIQUE INDEX by_sale ON ledger(sale_id)'),
+        ('email', 'CREATE UNIQUE INDEX by_email ON ledger(email)'),
+        ('append', None),
+    ]:
+        with closing(sqlite3.connect(':memory:')) as db:
+            db.execute('CREATE TABLE ledger (sale_id TEXT, email TEXT, refunded INTEGER)')
+            if index:
+                db.execute(index)
+            counts = []
+            for batch in batches:
+                with db:
+                    db.executemany('''
+                        INSERT INTO ledger VALUES (:id, :email, :refunded)
+                        ON CONFLICT DO UPDATE SET sale_id=excluded.sale_id,
+                            email=excluded.email, refunded=excluded.refunded
+                    ''', batch)
+                counts.append(db.execute('SELECT COUNT(*) FROM ledger').fetchone()[0])
+            rows = db.execute('SELECT sale_id, refunded FROM ledger ORDER BY rowid').fetchall()
+            results[mode] = dict(counts=counts, rows=rows)
+    return results
+
+
+def main():
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument('--compare', action='store_true',
+                        help='compare sale ID, email and append-only writes')
+    if parser.parse_args().compare:
+        print(json.dumps(compare_keys(), indent=2))
+        return
+    first, second, third = example_sales()
     pages = {None: {'sales': [first, second], 'next_page_key': 'next-fixture'},
              'next-fixture': {'sales': [third]}}
     trace = []
-    with sqlite3.connect(':memory:') as db:
+    with closing(sqlite3.connect(':memory:')) as db:
         db.execute('''CREATE TABLE sales(sale_id TEXT PRIMARY KEY, email TEXT, sold_at TEXT,
                       api_price INTEGER, currency TEXT, product_id TEXT, refunded INTEGER)''')
 
