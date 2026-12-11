@@ -61,6 +61,14 @@ output{display:block;color:#5d361c;font-weight:650;min-height:50px}
 </ul>
 <p><a href="https://github.com/k0rgg/csv-import-demo/issues/new?template=technical-quote.yml">Request a scoped technical quote</a></p>
 </section>
+<section aria-labelledby="downloads" style="margin-top:18px">
+<h2 id="downloads">Downloads and monthly brief</h2>
+<ul>
+<li><a href="https://vividly545.gumroad.com/l/postgresql-csv-kit">PostgreSQL CSV Import Kit</a> · 50 reference cases, 10 reproducible checks and staging SQL in English and Korean</li>
+<li><a href="https://vividly545.gumroad.com/l/automation-cost-planner">Automation Cost Planner</a> · Add usage across workflows and compare quoted Zapier, Make and n8n plans</li>
+<li><a href="https://vividly545.gumroad.com/l/automation-change-brief">Automation Operations Change Brief</a> · Monthly support, release and metering updates with official sources</li>
+</ul>
+</section>
 
 </main>
 <script type="application/json" id="data">{"input": "order_id,line_id,pickup_date,sku,quantity,status\nB01,1,2026-12-12,lemon-tart,3,confirmed\nB01,2,2026-12-12,seeded-loaf,2,confirmed\nB02,1,2026-12-12,lemon-tart,2,confirmed\nB02,1,2026-12-12,lemon-tart,2,confirmed\nB03,1,2026-12-12,lemon-tart,9,cancelled\nB04,1,2026-12-13,seeded-loaf,4,confirmed\n", "initial": {"pickup_date": "2026-12-12", "added_lines": 5, "skipped_repeats": 1, "prep_units": {"lemon-tart": 5, "seeded-loaf": 2}}, "repeat": {"pickup_date": "2026-12-12", "added_lines": 0, "skipped_repeats": 6, "prep_units": {"lemon-tart": 5, "seeded-loaf": 2}}, "conflict": {"message": "stored line B01/1 differs; review the order change", "input": "order_id,line_id,pickup_date,sku,quantity,status\nB05,1,2026-12-12,seeded-loaf,7,confirmed\nB01,1,2026-12-12,lemon-tart,8,confirmed\n"}, "retained": {"lemon-tart": 5, "seeded-loaf": 2}}</script>
