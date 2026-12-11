@@ -1,0 +1,84 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="referrer" content="no-referrer">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'unsafe-inline'; connect-src 'none'; base-uri 'none'; form-action 'none'">
+<meta name="description" content="Compare two CSV files locally by one or more key columns. Find exact repeats and conflicting values, even with reordered headers and leading zeros.">
+<title>Compare two CSV files by key | Vox Light</title>
+<!-- share:start -->
+<link rel="canonical" href="https://k0rgg.github.io/csv-import-demo/compare-csv.html">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="Vox Light">
+<meta property="og:locale" content="en_US">
+<meta property="og:title" content="Compare two CSV files by key | Vox Light">
+<meta property="og:description" content="Compare two CSV files locally by one or more key columns. Find exact repeats and conflicting values, even with reordered headers and leading zeros.">
+<meta property="og:url" content="https://k0rgg.github.io/csv-import-demo/compare-csv.html">
+<meta property="og:image" content="https://k0rgg.github.io/csv-import-demo/share-compare-csv.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="Two exports. Which rows changed? Sample order lines · Rows 10 / Exact repeats 2 keys / To review 1 key">
+<meta name="twitter:card" content="summary_large_image">
+<!-- share:end -->
+<style>
+*{box-sizing:border-box}body{margin:0;color:#152c36;background:#f7f7f1;font:16px/1.55 system-ui,sans-serif}
+main{max-width:960px;margin:auto;padding:36px 22px 50px}
+header{border-top:4px solid;padding-top:13px;display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap}
+a{color:#095d54;text-underline-offset:4px}header a{font-weight:800;text-decoration:none}
+h1,h2,p{margin:0 0 12px}h1{font:700 clamp(2.2rem,6vw,4rem)/1.06 Georgia,serif;letter-spacing:-.04em;margin:32px 0 16px}
+h2{font-size:1.25rem}p{max-width:78ch}.hint,small{color:#425962;font-size:.91rem}.tag{color:#126150;font-weight:650;font-size:.89rem}
+.box,aside{padding:22px;border:1px solid #b9ccca;border-radius:12px;background:white;margin:20px 0}
+.files{display:grid;grid-template-columns:1fr 1fr;gap:16px;margin:18px 0}.file{min-width:0;font-weight:650}
+input[type=file]{display:block;width:100%;margin-top:6px;font:inherit;font-size:.9rem}
+button,input::file-selector-button,select{color:#133843;border:1px solid #abc1c0;background:#fff;border-radius:7px;font:inherit;font-weight:600;padding:10px 14px;cursor:pointer}
+button:hover,input::file-selector-button:hover{background:#e2f8f0}button.main{background:#13594e;color:white;border-color:#13594e}button.main:hover{background:#093e3b}
+:focus-visible{outline:3px solid #a25711;outline-offset:3px}.line{display:flex;align-items:center;flex-wrap:wrap;gap:12px}
+fieldset{margin:18px 0 0;padding:14px;border:1px solid #ccd7d6;border-radius:9px;min-width:0}legend{font-weight:700}
+#keys label{border:1px solid #ccd7d6;border-radius:6px;padding:6px 11px;overflow-wrap:anywhere}input[type=checkbox]{accent-color:#13594e}
+#error{color:#962920;margin:0}#error:not(:empty){margin-top:12px}
+.counts{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px;margin:14px 0}
+.counts div{padding:13px;border-radius:8px;background:#e9eeef;font-size:.9rem}.counts b{display:block;font:700 2rem/1.2 Georgia,serif}
+.counts div:first-child{background:#ffe4bf}.counts div:nth-child(2){background:#d5f3e7}
+table{width:100%;border-collapse:collapse;table-layout:fixed;margin:15px 0 10px}
+th,td{text-align:left;padding:10px 6px;vertical-align:top;overflow-wrap:anywhere;border-bottom:1px solid #ced8d7}
+th{font-size:.87rem}th:first-child{width:23%}th:nth-child(2){width:24%}td:last-child{white-space:pre-wrap;font-size:.92rem}
+td:first-child{font-weight:650}td:nth-child(2){font-family:ui-monospace,monospace}
+aside{background:#e8f2ee}summary{cursor:pointer;color:#095d54;font-weight:600}
+[hidden]{display:none!important}
+@media(max-width:610px){main{padding:20px 14px}.box,aside{padding:14px}.files{grid-template-columns:1fr}.counts{grid-template-columns:1fr 1fr}th,td{font-size:.86rem;padding:9px 3px}td:last-child{font-size:.83rem}button,select{max-width:100%}}
+</style>
+<script src="compare-ui.js" type="module"></script>
+</head>
+<body>
+<main>
+<header><a href="./">Vox Light</a><span class="tag">Local processing · No account</span></header>
+<h1>Compare two CSV files by key</h1>
+<p>Find the orders that changed and the ones that simply appeared twice. Compare one column or a combination, such as order ID and line number.</p>
+<section class="box">
+<h2>Choose your exports</h2>
+<p class="hint">Use matching column names in any order. UTF-8, comma-separated, up to 2 MB, 100 columns and 10,000 rows per file. Files stay in this tab.</p>
+<div class="files"><label class="file">A · First export<input id="a" type="file" accept=".csv,text/csv"></label><label class="file">B · Second export<input id="b" type="file" accept=".csv,text/csv"></label></div>
+<div class="line"><button id="example" class="main">Try sample orders</button><button id="clear">Clear files</button><span id="state" class="hint" role="status"></span></div>
+<fieldset id="choice" hidden><legend>Match rows using</legend>
+<div class="line" id="keys"></div><p class="hint" style="margin-top:10px">Values are compared as text. For example, 0001 and 1 are different IDs.</p>
+<button id="run" class="main">Compare files</button></fieldset>
+<p id="error" role="alert"></p>
+</section>
+<section id="report" style="scroll-margin-top:16px" hidden>
+<h2 id="headline" aria-live="polite"></h2>
+<div class="counts" id="counts"></div>
+<p class="hint">Each key counts once. A changed value takes priority over an exact repeat. Repeats can occur within one file or across both. Record numbers start at 2 after the header.</p>
+<div class="line"><label>Show <select id="view"><option value="all">All keys</option><option value="review">Review</option><option value="repeat">Exact repeats</option><option value="onlyA">A singles</option><option value="onlyB">B singles</option></select></label><button id="save">Save all results as JSON</button></div>
+<table><thead><tr><th>Finding</th><th>Key</th><th>Records and differences</th></tr></thead><tbody id="rows"></tbody></table>
+<small id="limit"></small>
+<p class="hint">The saved report contains source values from both files. Keep it private. No rows are edited or merged.</p>
+</section>
+<details><summary>How to read the sample</summary>
+<p>Match by order_id and line_id. Order B01, line 1 changes from 3 to 8. B02 repeats in A. B04 appears in both files unchanged. Check the source before deciding which version to keep.</p>
+<p><a href="sample-orders.csv" download>First CSV</a> · <a href="order-revisions.csv" download>Second CSV</a> · <a href="duckdb-orders.html">Run the DuckDB query</a></p></details>
+<aside><h2>Doing this every week?</h2>
+<p>A recurring CSV import pilot starts at US$120 for one format and one destination. It includes a script, a rerun test and a check that stops conflicting rows.</p>
+<p><a id="quote" href="https://docs.google.com/forms/d/e/1FAIpQLSeikvgR26LeVB6QU0quxr7rBZbHZdFQaxpdaVUfQMeWZ-RUKw/viewform?usp=header" target="_blank" rel="noopener noreferrer">Request a private quote</a> · Describe the format and approximate row count. Keep real customer data out of the form.</p>
+<a href="postgresql-csv.html">See the free PostgreSQL example</a></aside>
+</main></body></html>

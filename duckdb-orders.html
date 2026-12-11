@@ -34,6 +34,7 @@
   <a href="./">Vox Light / Order import demos</a>
   <h1>Did the second CSV repeat an order or correct it?</h1>
   <p>Two exports contain ten rows. Seven order lines are distinct by key. Keep the first value for every key and you could miss a correction from three lemon tarts to eight.</p>
+  <p><a href="./compare-csv.html">Try this example in your browser</a> or choose two local CSV files. No installation needed.</p>
   <h2>Run the check locally</h2>
   <p>Save both fictional exports and the query in the same folder. Open the DuckDB CLI there and run the command below. The query reads the CSVs directly.</p>
   <p><a download href="sample-orders.csv">Original CSV</a> · <a download href="order-revisions.csv">Second CSV</a> · <a download href="order-check.sql">DuckDB SQL</a></p>
