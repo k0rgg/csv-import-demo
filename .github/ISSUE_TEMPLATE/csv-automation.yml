@@ -1,0 +1,34 @@
+name: CSV automation quote
+description: Request a quote for a CSV cleanup, import, or report.
+title: "CSV automation request"
+body:
+  - type: markdown
+    attributes:
+      value: This request is public. Use fictional rows and keep personal information, credentials, and confidential files out of the issue.
+  - type: textarea
+    id: current-workflow
+    attributes:
+      label: Current workflow
+      description: Describe where the CSV comes from and what you do with it today. Include up to five fictional rows if useful.
+    validations:
+      required: true
+  - type: textarea
+    id: expected-output
+    attributes:
+      label: Expected output
+      description: Describe the report or output file, including an example row or total we can use to verify it.
+    validations:
+      required: true
+  - type: input
+    id: budget
+    attributes:
+      label: Budget and currency
+    validations:
+      required: true
+  - type: input
+    id: deadline
+    attributes:
+      label: Target delivery date
+      description: Include the time zone if the deadline is time-sensitive.
+    validations:
+      required: true
