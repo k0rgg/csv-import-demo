@@ -1,0 +1,100 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Bakery prep-list import | Vox Light</title>
+<style>
+:root{color-scheme:light;background:#f7f2e9;color:#29221b;font:16px/1.5 system-ui,sans-serif}
+*{box-sizing:border-box}
+body{max-width:928px;margin:0 auto;padding:44px 20px}
+h1{font:700 clamp(2rem,6vw,3.75rem)/1.05 Georgia,serif;margin:0 0 10px}
+h2{font-size:1.13rem;margin:0 0 8px}
+p{margin:0 0 14px}.detail{color:#625548}
+.grid{display:grid;grid-template-columns:1.3fr 1fr;gap:16px;margin-top:20px}
+section{min-width:0;padding:18px;background:#fffaf2;border:1px solid #dacdbc;border-radius:12px}
+pre{margin:0;overflow:auto;border-radius:7px;background:#302820;color:#fff7e8;padding:12px;font:13px/1.55 ui-monospace,monospace}
+.actions{display:flex;gap:8px;flex-wrap:wrap}
+button{padding:8px 12px;min-height:44px;border:1px solid #8b5e3c;border-radius:6px;color:#5d361c;background:#fff9ec;font:600 14px system-ui;cursor:pointer}
+button:first-child{background:#723820;color:#fff}
+button:disabled{opacity:.55;cursor:default}
+button:focus-visible{outline:3px solid #147971;outline-offset:3px}
+table{border-collapse:collapse;width:100%}
+caption{text-align:left;color:#625548;font-size:.9rem;margin-bottom:6px}
+td,th{text-align:left;padding:8px 0;border-bottom:1px solid #e4d9c7}
+td:last-child,thead th:last-child{text-align:right}
+output{display:block;color:#5d361c;font-weight:650;min-height:50px}
+@media(max-width:670px){.grid{grid-template-columns:1fr}body{padding:28px 14px}}
+</style>
+<main>
+<h1>Bakery prep-list import</h1>
+<p class="detail">Replay the results of a Python and SQLite import with six fictional order lines.</p>
+<div class="actions">
+<button id="import">Import sample</button>
+<button id="repeat" disabled>Repeat import</button>
+<button id="conflict" disabled>Try a changed order</button>
+<button id="reset">Reset</button>
+</div>
+<div class="grid">
+<section>
+<h2>Order export</h2>
+<pre id="input"></pre>
+</section>
+<section>
+<h2>Prep list</h2>
+<output id="result" aria-live="polite">Import the sample to see the totals.</output>
+<table>
+<caption>Pickup date December 12, 2026</caption>
+<thead><tr><th scope="col">Item</th><th scope="col">Units</th></tr></thead>
+<tbody id="totals"></tbody>
+</table>
+</section>
+</div>
+<p><a href="./sample-orders.csv" download>Sample CSV</a> · <a href="./import_orders.py" download>Python source</a></p>
+</main>
+<script type="application/json" id="data">{"input": "order_id,line_id,pickup_date,sku,quantity,status\nB01,1,2026-12-12,lemon-tart,3,confirmed\nB01,2,2026-12-12,seeded-loaf,2,confirmed\nB02,1,2026-12-12,lemon-tart,2,confirmed\nB02,1,2026-12-12,lemon-tart,2,confirmed\nB03,1,2026-12-12,lemon-tart,9,cancelled\nB04,1,2026-12-13,seeded-loaf,4,confirmed\n", "initial": {"pickup_date": "2026-12-12", "added_lines": 5, "skipped_repeats": 1, "prep_units": {"lemon-tart": 5, "seeded-loaf": 2}}, "repeat": {"pickup_date": "2026-12-12", "added_lines": 0, "skipped_repeats": 6, "prep_units": {"lemon-tart": 5, "seeded-loaf": 2}}, "conflict": {"message": "stored line B01/1 differs; review the order change", "input": "order_id,line_id,pickup_date,sku,quantity,status\nB05,1,2026-12-12,seeded-loaf,7,confirmed\nB01,1,2026-12-12,lemon-tart,8,confirmed\n"}, "retained": {"lemon-tart": 5, "seeded-loaf": 2}}</script>
+<script>
+const data = JSON.parse(document.querySelector('#data').textContent);
+const input = document.querySelector('#input');
+const output = document.querySelector('#result');
+const totals = document.querySelector('#totals');
+const importButton = document.querySelector('#import');
+const repeatButton = document.querySelector('#repeat');
+const conflictButton = document.querySelector('#conflict');
+const names = {'lemon-tart':'Lemon tarts', 'seeded-loaf':'Seeded loaves'};
+
+function show(values, message, file) {
+  input.textContent = file.trim();
+  output.textContent = message;
+  totals.replaceChildren(...Object.entries(values).map(([item, count]) => {
+    const row = document.createElement('tr');
+    row.insertCell().textContent = names[item];
+    row.insertCell().textContent = count;
+    return row;
+  }));
+}
+
+function reset() {
+  show({}, 'Import the sample to see the totals.', data.input);
+  importButton.disabled = false;
+  repeatButton.disabled = true;
+  conflictButton.disabled = true;
+}
+
+importButton.addEventListener('click', () => {
+  importButton.disabled = true;
+  repeatButton.disabled = false;
+  conflictButton.disabled = false;
+  const initial = data.initial;
+  show(initial.prep_units, `Added ${initial.added_lines} unique lines and skipped ${initial.skipped_repeats} repeat. Cancelled orders and other dates are excluded from this prep list.`, data.input);
+});
+repeatButton.addEventListener('click', () => {
+  const repeat = data.repeat;
+  show(repeat.prep_units, `Added ${repeat.added_lines} lines and skipped ${repeat.skipped_repeats} repeats. Prep quantities stay the same.`, data.input);
+});
+conflictButton.addEventListener('click', () => {
+  show(data.retained, 'Import stopped. ' + data.conflict.message + '. The new loaf line was rolled back, and prep quantities stay the same.', data.conflict.input);
+});
+document.querySelector('#reset').addEventListener('click', reset);
+reset();
+</script>
+</html>
