@@ -1,0 +1,45 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Automation Operations Change Brief | Vox Light</title>
+  <style>
+    :root{font-family:system-ui,sans-serif;color:#202c32;background:#f4f5ef}
+    *{box-sizing:border-box}body{margin:0;line-height:1.6}
+    main{max-width:48rem;margin:auto;padding:3rem 1.25rem}
+    header{border-top:5px solid #365d51;padding:1rem 0}
+    h1{margin:0;font-size:clamp(2rem,7vw,3rem);line-height:1.15;letter-spacing:-.04em}
+    h2{font-size:1.1rem;margin:0}.audience{color:#445d55}
+    article,.baseline{background:#fff;border:1px solid #c8d4cd;border-radius:.5rem;padding:1rem;margin:.75rem 0}
+    article p{margin:.35rem 0}a{color:#175245;text-underline-offset:.15em}
+  </style>
+</head>
+<body><main>
+<header>
+  <p><a href="./">Vox Light</a> · <a href="automation-brief.html" lang="ko">한국어</a></p>
+  <h1>Automation Operations Change Brief</h1>
+  <p>December 12, 2026 · n8n, Zapier and Make</p>
+</header>
+<article>
+  <h2>n8n v1 support now ends January 31, 2027</h2>
+  <p class="audience">For teams running their own n8n instance</p>
+  <p>n8n v3 is stable. The December announcement extended the December 31 deadline for v1. Check which image tag your deployment pulls. If you still run v1, test the migration to v2 before moving to v3.</p>
+  <p><a href="https://community.n8n.io/t/announcing-n8n-version-3-0/324016">Original announcement</a> · <a href="https://community.n8n.io/t/n8n-version-3-is-now-stable/333164">December update</a></p>
+</article>
+<article>
+  <h2>Match the Helm chart to the application version</h2>
+  <p class="audience">For teams using the official n8n Kubernetes chart</p>
+  <p>Chart 2.x deploys n8n v3. Teams on n8n v2 can stay on chart 1.x. Record the chart version and image tag together in the release checklist.</p>
+  <p><a href="https://community.n8n.io/t/helm-chart-2-0-the-official-n8n-chart-for-kubernetes-built-for-n8n-v3/333460">Chart 2.0 announcement</a></p>
+</article>
+<article>
+  <h2>Count Zapier MCP calls before January 5</h2>
+  <p class="audience">For teams forecasting task usage</p>
+  <p>Starting January 5, 2027 at noon US Eastern time, each billable successful tool call uses one task. A single batch tool call handling 50 contacts counts once. Failed calls use no tasks. Separate successful calls from record counts when estimating next month’s plan.</p>
+  <p><a href="https://help.zapier.com/hc/en-us/articles/8496196837261-How-is-task-usage-measured-in-Zapier">Zapier task usage</a></p>
+</article>
+<p class="baseline">For Make, start with one credit per standard non-AI operation. Check the rate for each AI module separately. <a href="https://help.make.com/credits">Make credit guide</a></p>
+<p><a href="automation-cost-en.html">Try the free usage calculator</a> · <a href="n8n-diagnostics-en.html">Check an n8n incident</a></p>
+<p><a href="https://vividly545.gumroad.com/l/automation-change-brief">Subscribe on Gumroad · US$99 per month</a></p>
+</main></body></html>

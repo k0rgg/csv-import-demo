@@ -1,0 +1,69 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Self-hosted n8n troubleshooting | Vox Light</title>
+  <style>
+    :root { font-family: system-ui, "Apple SD Gothic Neo", sans-serif; color: #222338; background: #f5f2f7; }
+    * { box-sizing: border-box; }
+    body { margin: 0; line-height: 1.65; }
+    main { max-width: 48rem; margin: auto; padding: clamp(2rem, 8vw, 5rem) 1.25rem 3rem; }
+    header { border-top: .35rem solid #6631a8; padding: 1.25rem 0; }
+    h1 { font-size: clamp(1.9rem, 6vw, 3.2rem); margin: 0; line-height: 1.15; letter-spacing: -.045em; }
+    header p, footer { color: #4f4965; }
+    h2 { font-size: 1.15rem; }
+    details { border: 1px solid #c9bfd4; margin: .75rem 0; background: #fff; border-radius: .65rem; }
+    summary { cursor: pointer; font-weight: 700; padding: 1rem 1.25rem; }
+    summary::marker, a { color: #55238e; }
+    .case { padding: 0 1.25rem 1.2rem; }
+    .case p { margin: 0 0 .65rem; }
+    .scope { font-size: .9rem; color: #605373; }
+    :focus-visible { outline: .15rem solid #6631a8; outline-offset: .2rem; }
+    footer { margin-top: 1.3rem; font-size: .9rem; }
+  </style>
+</head>
+<body>
+  <main>
+    <header>
+      <p><a href="./">Vox Light</a> · <a href="n8n-diagnostics.html" lang="ko">한국어</a></p>
+      <h1>Why did my n8n workflow stop?</h1>
+      <p>Three reports from self-hosted teams using queue mode. Check the conditions in each report against your deployment before testing a change in staging.</p>
+    </header>
+    <section aria-labelledby="cases-title">
+      <h2 id="cases-title">Start with the symptom</h2>
+    <details open data-case="N8N-003">
+      <summary>A schedule is active but never runs</summary>
+      <div class="case">
+        <p class="scope">Reported on 2.31.6 · Fix included in 2.35.0</p>
+        <p>Look at the stored Schedule Trigger rule. An interval can be missing a value that the editor displays by default. Compare the saved rule with a freshly saved test copy and check the expected time zone.</p>
+        <p><strong>What to verify</strong> · At each of the next two scheduled times, the test workflow starts exactly once.</p>
+        <a href="https://github.com/n8n-io/n8n/issues/35025">Report #35025</a> · <a href="https://github.com/n8n-io/n8n/pull/35271">Pull request #35271</a>
+      </div>
+    </details>
+    <details data-case="N8N-010">
+      <summary>The child finished but the parent is still waiting</summary>
+      <div class="case">
+        <p class="scope">Reported on 2.13.3 · Fix included in 2.26.0</p>
+        <p>Pair the parent and child execution IDs. Check that the parent waits for the child and that the child actually finished. The reported failure was intermittent under queue load. Repeat the same test with representative concurrency in staging.</p>
+        <p><strong>What to verify</strong> · After each successful child run, the parent advances to the next node exactly once.</p>
+        <a href="https://github.com/n8n-io/n8n/issues/28214">Report #28214</a> · <a href="https://github.com/n8n-io/n8n/pull/31736">Pull request #31736</a>
+      </div>
+    </details>
+    <details data-case="N8N-009">
+      <summary>Webhook uploads keep filling temporary storage</summary>
+      <div class="case">
+        <p class="scope">Reported on 2.34.5 and 2.41.3 · Proposed fix still open on December 12, 2026</p>
+        <p>Measure temporary binary storage separately from execution history. Send a small test file through the webhook in staging. Compare storage before the run, after completion and after the normal pruning window.</p>
+        <p><strong>What to verify</strong> · Trace whether the upload stays under executions/temp after the execution is gone. Record the result before choosing a fix.</p>
+        <a href="https://github.com/n8n-io/n8n/issues/39928">Report #39928</a> · <a href="https://github.com/n8n-io/n8n/pull/40241">Pull request #40241</a>
+      </div>
+    </details>
+    </section>
+    <h2>One incident review · estimated US$149</h2>
+    <p>For one reproducible symptom in one deployment, the review covers your version and settings, a written diagnosis that separates evidence from possible causes, and a checklist for testing the change. Scope and timing are agreed before work starts.</p>
+    <p><a href="https://github.com/k0rgg/csv-import-demo/issues/new?template=technical-quote.yml">Request a diagnostic quote</a> and select “Self-hosted n8n diagnostic”. This opens a public issue. Share only your version, deployment type and a fictional example. Keep real logs, credentials and internal addresses private.</p>
+    <footer>Based on public issue reports and code changes reviewed December 12, 2026. These cases have not been independently reproduced here. <a href="automation-brief-en.html">See the December operations brief</a>.</footer>
+  </main>
+</body>
+</html>
