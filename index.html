@@ -2,7 +2,8 @@
 <html lang="en">
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Bakery prep-list import | Vox Light</title>
+<title>CSV imports and workflow troubleshooting | Vox Light</title>
+<meta name="description" content="Try free order import checks, diagnose n8n issues and compare automation usage. Request a private quote for a small, testable project from $120.">
 <style>
 :root{color-scheme:light;background:#f7f2e9;color:#29221b;font:16px/1.5 system-ui,sans-serif}
 *{box-sizing:border-box}
@@ -24,9 +25,38 @@ td,th{text-align:left;padding:8px 0;border-bottom:1px solid #e4d9c7}
 td:last-child,thead th:last-child{text-align:right}
 output{display:block;color:#5d361c;font-weight:650;min-height:50px}
 @media(max-width:670px){.grid{grid-template-columns:1fr}body{padding:28px 14px}}
+a{color:#684026;text-underline-offset:3px}
+a:focus-visible{outline:3px solid #147971;outline-offset:4px}
+header{border-top:3px solid #743c21;padding-top:13px;margin-bottom:28px}
+.brand{font-size:.88rem;letter-spacing:.1em;text-transform:uppercase;font-weight:750;color:#743c21}
+header h1{font-size:clamp(2.1rem,5.1vw,3.6rem);max-width:23ch}
+.offer{margin:20px 0 22px;border-top:1px solid #d9caba}
+.offer>div{display:grid;grid-template-columns:1.1fr 1.55fr auto;gap:12px;padding:12px 0;border-bottom:1px solid #d9caba;align-items:baseline}
+.offer a{font-weight:650}
+.offer span{color:#625548;font-size:.94rem}
+.offer strong{white-space:nowrap;font-variant-numeric:tabular-nums}
+.actions{align-items:center;gap:12px}
+.cta{background:#68391f;color:#fff;font-weight:650;padding:12px 18px;border-radius:7px;text-decoration:none}
+.cta:hover{background:#4c250e}
+.privacy{font-size:.9rem;color:#625548;max-width:49ch}
+.demo-title{font:700 clamp(1.6rem,4vw,2.1rem)/1.18 Georgia,serif}
+li{margin:.6rem 0}
+@media(max-width:660px){.offer>div{grid-template-columns:1fr auto;gap:3px 8px}.offer span{grid-column:1/-1;grid-row:2}.offer strong{font-size:.93rem}header{margin-bottom:25px}.actions{gap:9px}}
 </style>
 <main>
-<h1>Bakery prep-list import</h1>
+<header>
+<p class="brand">Vox Light · Automation services</p>
+<h1>CSV imports and workflow troubleshooting</h1>
+<p>Choose a project to see a working example or the checks involved. Estimates are in USD. We agree on scope, price and timing before work starts.</p>
+<div class="offer">
+<div><a href="#bakery">Recurring CSV import</a><span>One format, one destination and a rerun test</span><strong>From $120</strong></div>
+<div><a href="./sales-sync.html">Gumroad to Airtable</a><span>Replay sales and verify refunds in a test table</span><strong>$125</strong></div>
+<div><a href="./n8n-diagnostics-en.html">Self-hosted n8n</a><span>Review one incident and get a test checklist</span><strong>$149</strong></div>
+<div><a href="./automation-cost-en.html">Workflow cost review</a><span>Compare one workflow on three platforms</span><strong>$120</strong></div>
+</div>
+<div class="actions"><a class="cta" href="https://docs.google.com/forms/d/e/1FAIpQLSeikvgR26LeVB6QU0quxr7rBZbHZdFQaxpdaVUfQMeWZ-RUKw/viewform?usp=header">Request a private quote</a><span class="privacy">No account needed. Use a fictional example and leave out credentials and customer data.</span></div>
+</header>
+<h2 id="bakery" class="demo-title">Try a bakery order import</h2>
 <p class="detail">Replay the results of a Python and SQLite import with six fictional order lines.</p>
 <div class="actions">
 <button id="import">Import sample</button>
@@ -50,25 +80,22 @@ output{display:block;color:#5d361c;font-weight:650;min-height:50px}
 </section>
 </div>
 <p><a href="./sample-orders.csv" download>Sample CSV</a> · <a href="./import_orders.py" download>Python source</a></p>
-<p><a href="https://github.com/k0rgg/csv-import-demo/issues/new?template=csv-automation.yml">Request a CSV automation quote</a></p>
+<p><a href="https://github.com/k0rgg/csv-import-demo/issues/new?template=csv-automation.yml">Ask about CSV imports publicly on GitHub</a> · Use fictional rows only.</p>
 <section aria-labelledby="resources" style="margin-top:18px">
 <h2 id="resources">Related technical demos</h2>
 <ul>
-<li><a href="./sales-sync.html">Gumroad sales into Airtable</a> · replay a failed sync and verify refunds · US$125 pilot estimate</li>
 <li><a href="./duckdb-orders.html">Check two CSV exports with DuckDB</a> · spot repeated and corrected order lines</li>
 <li><a href="./postgresql-csv.html">PostgreSQL CSV import checks</a> · headers, duplicate keys, and reconciliation</li>
-<li><a href="./n8n-diagnostics-en.html">Self-hosted n8n diagnostics</a> · version-specific incidents and checks</li>
-<li><a href="./automation-cost-en.html">Automation usage calculator</a> · compare Zapier, Make, and n8n</li>
 <li><a href="./automation-brief-en.html">Automation change brief</a> · release and metering changes</li>
 </ul>
-<p><a href="https://github.com/k0rgg/csv-import-demo/issues/new?template=technical-quote.yml">Request a scoped technical quote</a></p>
+<p><a href="https://github.com/k0rgg/csv-import-demo/issues/new?template=technical-quote.yml">Post a public technical question on GitHub</a></p>
 </section>
 <section aria-labelledby="downloads" style="margin-top:18px">
 <h2 id="downloads">Downloads and monthly brief</h2>
 <ul>
-<li><a href="https://vividly545.gumroad.com/l/postgresql-csv-kit">PostgreSQL CSV Import Kit</a> · 50 reference cases, 10 reproducible checks and staging SQL in English and Korean</li>
-<li><a href="https://vividly545.gumroad.com/l/automation-cost-planner">Automation Cost Planner</a> · Add usage across workflows and compare quoted Zapier, Make and n8n plans</li>
-<li><a href="https://vividly545.gumroad.com/l/automation-change-brief">Automation Operations Change Brief</a> · Monthly support, release and metering updates with official sources</li>
+<li><a href="https://vividly545.gumroad.com/l/postgresql-csv-kit">PostgreSQL CSV Import Kit · $59</a> · 50 reference cases, 10 reproducible checks and staging SQL in English and Korean</li>
+<li><a href="https://vividly545.gumroad.com/l/automation-cost-planner">Automation Cost Planner · $49</a> · Add usage across workflows and compare quoted Zapier, Make and n8n plans</li>
+<li><a href="https://vividly545.gumroad.com/l/automation-change-brief">Automation Operations Change Brief · $99/month</a> · Monthly support, release and metering updates with official sources</li>
 </ul>
 </section>
 
