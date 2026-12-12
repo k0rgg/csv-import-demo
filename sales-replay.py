@@ -1,4 +1,9 @@
-"""Check the sale mapping and replay behavior with synthetic records and SQLite."""
+"""Check the sale mapping and replay behavior with synthetic records and SQLite.
+
+Browser walkthrough: https://k0rgg.github.io/csv-import-demo/sales-sync.html#late
+Run python3 sales-replay.py --late to see a refund lost with no change in row count.
+The --late experiment assumes synthetic per-sale revisions, not a live API field.
+"""
 
 import argparse
 from contextlib import closing
@@ -82,11 +87,38 @@ def compare_keys():
     return results
 
 
+def compare_late_delivery():
+    """Replay a pre-refund snapshot after a refund, using two write policies."""
+    original = [('A', 1, 0), ('B', 1, 0)]
+    batches = [original, original, [('C', 1, 0)], [('A', 2, 1)], original]
+    results = {}
+    for policy, guard in [('arrival', ''), ('revision', ' WHERE excluded.rev > sales.rev')]:
+        with closing(sqlite3.connect(':memory:')) as db:
+            db.execute('CREATE TABLE sales(id TEXT PRIMARY KEY, rev INTEGER, refunded INTEGER)')
+            sql = '''INSERT INTO sales VALUES (?,?,?)
+                     ON CONFLICT(id) DO UPDATE SET
+                     rev=excluded.rev, refunded=excluded.refunded''' + guard
+            trace = []
+            for batch in batches:
+                with db:
+                    db.executemany(sql, batch)
+                rows, refunds = db.execute('SELECT count(*), sum(refunded) FROM sales').fetchone()
+                trace.append({'rows': rows, 'refunds': refunds})
+            results[policy] = trace
+    return results
+
+
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument('--compare', action='store_true',
-                        help='compare sale ID, email and append-only writes')
-    if parser.parse_args().compare:
+    modes = parser.add_mutually_exclusive_group()
+    modes.add_argument('--compare', action='store_true',
+                       help='compare sale ID, email and append-only writes')
+    modes.add_argument('--late', action='store_true', help='replay a stale page after a refund')
+    args = parser.parse_args()
+    if args.late:
+        print(json.dumps(compare_late_delivery(), indent=2))
+        return
+    if args.compare:
         print(json.dumps(compare_keys(), indent=2))
         return
     first, second, third = example_sales()

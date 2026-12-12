@@ -102,6 +102,20 @@
     showResult();
     controls.hidden = document.querySelector('#counts').hidden = false;
   </script>
+  <section id="late" class="replay" aria-labelledby="late-title">
+    <h2 id="late-title">Can an old page undo a refund?</h2>
+    <p>Imagine a fifth write. A delayed copy of the first page arrives after the refund. Both imports still show three sales. Check the refund count to spot the difference.</p>
+    <table>
+      <thead><tr><th scope="col">Update rule</th><th scope="col">Before replay</th><th scope="col">After replay</th></tr></thead>
+      <tbody>
+        <tr><th scope="row">Last arrival wins</th><td>1 refund</td><td>0 refunds</td></tr>
+        <tr><th scope="row">Newer revision wins</th><td>1 refund</td><td>1 refund</td></tr>
+      </tbody>
+    </table>
+    <pre><code>python3 sales-replay.py --late</code></pre>
+    <p>This example adds a fictional revision number that increases each time a sale changes. A sale creation date can stay the same after a refund. If your source lacks a reliable revision, check the current record before accepting a conflicting update.</p>
+    <div class="recipe"><a download href="sales-replay.py">Get the test script</a><a href="#pilot">See the one-store pilot</a></div>
+  </section>
   <h2>Reproduce the comparison in SQLite</h2>
   <p>Save the script in an empty directory and run it with Python 3.8+ and SQLite 3.24+. It uses only the standard library and creates a fresh in-memory database for each case.</p>
   <pre><code>python3 sales-replay.py --compare</code></pre>
@@ -133,7 +147,7 @@
     }
   ]
 }</pre></details>
-  <section class="quote">
+  <section class="quote" id="pilot">
     <h2>One-store pilot · estimated US$125</h2>
     <p>Test one store and one Airtable table with a small, agreed sample. Compare the sale IDs, timestamps, amounts and currencies to the source. Run it twice and verify that refunds update the right row without creating duplicates.</p>
     <p>Full history and scheduled syncs are separate projects. We agree on scope, price and payment timing before work begins.</p>
