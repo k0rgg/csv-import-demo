@@ -1,0 +1,104 @@
+<!doctype html>
+<html lang="pl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Kontrola zamówień z CSV przed importem | Vox Light</title>
+<meta name="description" content="Sprawdź, co się stanie po ponownym wczytaniu zamówienia z hurtowni. Porównaj ilości, znajdź powtórzenia i sprawdź kody SKU z zerami na początku.">
+<link rel="canonical" href="https://k0rgg.github.io/csv-import-demo/zamowienia-csv.html">
+<meta name="referrer" content="no-referrer">
+<style>
+*{box-sizing:border-box}
+body{background:#f5f5ee;color:#162f35;margin:0 auto;max-width:780px;padding:24px clamp(16px,5vw,42px);font:16px/1.55 system-ui,sans-serif}
+header,footer{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap}
+header{border-bottom:1px solid #c4d2cc;padding-bottom:15px;margin-bottom:28px}
+header b{color:#13594e}header span,small{color:#455d60;font-size:.88rem}
+h1{font:600 clamp(31px,5.6vw,47px)/1.08 Georgia,serif;letter-spacing:-.02em;margin:0 0 12px;text-wrap:balance}
+p{margin:8px 0 14px}
+section{background:white;border:1px solid #c5d4cd;border-radius:14px;padding:clamp(12px,3vw,23px);margin:21px 0 18px}
+fieldset{border:0;padding:0;margin:0;min-width:0}
+legend{font-weight:650;padding:0;margin-bottom:11px}
+.choices{display:flex;gap:8px;flex-wrap:wrap}
+label{padding:10px 13px;cursor:pointer;border-radius:8px;border:1px solid #b0c4bf}
+label:has(:checked){background:#def4e9;color:#084a40;border-color:#147061}
+input{margin:0 6px 0 0;accent-color:#105749}
+:focus-visible{outline:3px solid #b35e0c;outline-offset:3px}
+table{width:100%;border-collapse:collapse;margin:15px 0;font-variant-numeric:tabular-nums}
+th,td{text-align:right;padding:10px 5px;border-bottom:1px solid #d6e2db}
+th:first-child,td:first-child{text-align:left}
+thead th{font-size:14px;color:#4b6261;font-weight:550}
+tbody th{font:600 1.02rem monospace}
+td:last-child{color:#13594e}
+tr.changed td:last-child{color:#94440c;font-weight:700}
+#note{padding:14px;background:#def4e9;border-radius:8px;font-weight:600}
+#note.warn{background:#fff0d7;color:#783600}
+details{margin-top:14px}summary{cursor:pointer;color:#13594e;font-weight:600}
+pre{white-space:pre-wrap;overflow-wrap:anywhere;padding:12px;color:white;background:#162f35;border-radius:8px}
+aside{font-size:.95rem;padding:0 3px}
+footer{margin-top:24px;border-top:1px solid #c4d2cc;padding-top:18px}
+@media(max-width:430px){td,th{padding:10px 2px;font-size:.86rem}thead th{font-size:12px}label{width:100%}}
+</style>
+</head>
+<body>
+<header><b>Vox Light</b><span>Hurtownia · Zamówienia CSV</span></header>
+<main>
+<h1>Klient wysłał zamówienie drugi raz. Co się zmieniło?</h1>
+<p>Porównaj dwa pliki dla zamówienia Z-104. Pierwszy jest już w systemie. Sprawdź, czy drugi zawiera korektę, zanim dodasz pozycje do koszyka.</p>
+<section>
+<fieldset disabled>
+<legend>Wybierz drugi plik</legend>
+<div class="choices">
+<label><input type="radio" name="tryb" value="edit" checked>Korekta ilości</label>
+<label><input type="radio" name="tryb" value="same">Ten sam plik</label>
+</div>
+</fieldset>
+<table aria-label="Liczba sztuk według kodu produktu">
+<thead><tr><th scope="col">SKU</th><th scope="col">Plik A</th><th scope="col">Plik B</th><th scope="col">Wynik</th></tr></thead>
+<tbody></tbody>
+</table>
+<p id="note" role="status">Do porównania plików włącz JavaScript.</p>
+<small>Klucz porównania składa się z numeru zamówienia i kodu SKU. W tym przykładzie każdy produkt występuje w zamówieniu tylko raz.</small>
+<details><summary>Pokaż oba pliki CSV</summary><p>Plik A</p><pre id="a"></pre><p>Plik B</p><pre id="b"></pre></details>
+</section>
+<aside>
+<strong>Dlaczego 0007 i 7 są osobno?</strong>
+<p id="risk">W naszym przykładzie są to dwa różne produkty. Gdy arkusz zamieni kody na liczby, oba mogą wyglądać jak 7. Zachowaj kody jako tekst.</p>
+<p>To symulacja na fikcyjnych danych. Działa w przeglądarce i nie zmienia koszyka ani stanu magazynu.</p>
+</aside>
+</main>
+<footer><small>Vox Light · Przykład kontroli przed importem</small><small>Bez rejestracji</small></footer>
+<script type="module">
+import {parseExport,alignExports,compareExports} from "./compare-csv.js?v=2";
+const original="zamowienie,sku,sztuki\nZ-104,0007,3\nZ-104,7,2";
+const corrected="sku,zamowienie,sztuki\n7,Z-104,2\n0007,Z-104,8";
+const find=selector=>document.querySelector(selector);
+function redraw() {
+  const next=find("input:checked").value==="edit"?corrected:original;
+  find("#a").textContent=original;
+  find("#b").textContent=next;
+  const result=compareExports(alignExports(parseExport(original),parseExport(next)),[0,1]);
+  const tbody=find("tbody");
+  tbody.replaceChildren();
+  for(const entry of result.results){
+    const changed=entry.status==="review";
+    const quantity=file=>entry.variants.find(v=>v[file].length).row[2];
+    const tr=tbody.insertRow();
+    tr.classList.toggle("changed",changed);
+    const sku=document.createElement("th");
+    sku.scope="row";
+    sku.textContent=entry.key[1];
+    tr.append(sku);
+    for(const v of [quantity("A"),quantity("B"),changed?"Do sprawdzenia":"Bez zmian"])tr.insertCell().textContent=v;
+  }
+  const note=find("#note");
+  note.classList.toggle("warn",result.summary.review>0);
+  note.textContent=result.summary.review
+    ?"Liczba sztuk produktu 0007 wzrosła z 3 do 8. Potwierdź korektę z klientem. Nie sumuj obu ilości."
+    :"Obie pozycje są identyczne jak w pierwszym pliku. Nie dodawaj ich ponownie.";
+}
+find("fieldset").addEventListener("change",redraw);
+redraw();
+find("fieldset").disabled=false;
+</script>
+</body>
+</html>
