@@ -47,6 +47,10 @@ td:first-child{font-weight:650}td:nth-child(2){font-family:ui-monospace,monospac
 aside{background:#e8f2ee}summary{cursor:pointer;color:#095d54;font-weight:600}
 .options{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,285px),1fr));gap:18px;margin-top:18px}
 .options article{display:flex;flex-direction:column;align-items:flex-start;background:#fff;border:1px solid #c6d8d4;border-radius:9px;padding:17px}
+.options .merchant{border-color:#267563}
+.merchant blockquote{margin:0 0 14px;padding:10px 12px;border-left:3px solid #72a395;background:#f2f7f5;font-size:.94rem}
+.options .kit{background:transparent}.kit .action{background:transparent;color:#13594e;box-shadow:inset 0 0 0 1px currentColor}.kit .action:hover{background:white}
+#weekly{scroll-margin-top:18px}
 .options h3{font-size:1.08rem;margin:0 0 6px}.fee{font-weight:650;color:#13594e;margin-bottom:8px}
 .action{margin-top:auto;border-radius:7px;padding:9px 13px;background:#13594e;color:white;text-decoration:none;font-weight:600}.action:hover{background:#093e3b}
 #cast{margin:18px 0;padding:14px 16px;background:#fff7dc;border-left:4px solid #98500d;overflow-wrap:anywhere}
@@ -74,6 +78,7 @@ aside{background:#e8f2ee}summary{cursor:pointer;color:#095d54;font-weight:600}
 <section id="report" style="scroll-margin-top:16px" hidden>
 <h2 id="headline" aria-live="polite"></h2>
 <div class="counts" id="counts"></div>
+<p class="hint">Checking orders every week? <a href="#weekly">See how to automate the check from US$120</a>.</p>
 <div id="cast" hidden>
 <strong id="castCount"></strong>
 <p><span id="castExample"></span> Keep IDs as text if leading zeros matter.</p>
@@ -89,22 +94,25 @@ aside{background:#e8f2ee}summary{cursor:pointer;color:#095d54;font-weight:600}
 <details><summary>How to read the sample</summary>
 <p>Match by order_id and line_id. Order B01, line 1 changes from 3 to 8. B02 repeats in A. B04 appears in both files unchanged. Check the source before deciding which version to keep.</p>
 <p><a href="sample-orders.csv" download>First CSV</a> · <a href="order-revisions.csv" download>Second CSV</a> · <a href="duckdb-orders.html">Run the DuckDB query</a></p></details>
-<aside aria-labelledby="weekly"><h2 id="weekly">Doing this every week?</h2>
-<p>Keep comparing files here for free. To check a database import, <a href="postgresql-csv.html">try the free PostgreSQL example</a>.</p>
+<aside aria-labelledby="weekly"><h2 id="weekly">Catch order changes before you import</h2>
+<p>Keep comparing files here for free. If you repeat this every week, we can set up a check for your shop.</p>
 <div class="options">
-<article>
+<article class="merchant">
+<h3>Automate my order checks</h3>
+<p class="fee">From US$120 · One file format and one destination</p>
+<p>Get a script that skips repeat orders and stops on conflicting quantities. We test a second import to show that it adds no duplicates.</p>
+<p class="hint">Choose “Import a recurring CSV” on the form. A description like this is enough to start.</p>
+<blockquote>“I import 500 order lines from Shopify into a spreadsheet each Friday. If a quantity changes from 3 to 8, flag it before the import.”</blockquote>
+<p class="hint">No file or payment needed for a quote. Leave out private data and passwords.</p>
+<a id="quote" class="action" href="https://docs.google.com/forms/d/e/1FAIpQLSeikvgR26LeVB6QU0quxr7rBZbHZdFQaxpdaVUfQMeWZ-RUKw/viewform?usp=header" target="_blank" rel="noopener noreferrer">Request a private quote</a>
+</article>
+<article class="kit">
 <h3>Run your own PostgreSQL checks</h3>
 <p class="fee">US$59 · One-time purchase</p>
 <p>The CSV Import Kit includes 10 runnable checks, 50 reference cases and a staging script. Try importing the same orders twice to see which rows get skipped.</p>
 <p class="hint">English and Korean. The runner needs Python 3.8+ and PostgreSQL 18 tools on macOS or Linux.</p>
+<p><a href="postgresql-csv.html">Try the free PostgreSQL example</a></p>
 <a class="action" href="https://vividly545.gumroad.com/l/postgresql-csv-kit?utm_source=github-pages&amp;utm_medium=referral&amp;utm_campaign=csv-compare" target="_blank" rel="noopener noreferrer">View the kit on Gumroad</a>
-</article>
-<article>
-<h3>Get a recurring import set up</h3>
-<p class="fee">From US$120 · One pilot</p>
-<p>For one file format and one destination, we provide a script, a rerun test and a check that stops conflicting rows.</p>
-<p class="hint">Describe the format, approximate row count and destination. Leave out real customer data and passwords.</p>
-<a id="quote" class="action" href="https://docs.google.com/forms/d/e/1FAIpQLSeikvgR26LeVB6QU0quxr7rBZbHZdFQaxpdaVUfQMeWZ-RUKw/viewform?usp=header" target="_blank" rel="noopener noreferrer">Request a private quote</a>
 </article>
 </div></aside>
 </main></body></html>
