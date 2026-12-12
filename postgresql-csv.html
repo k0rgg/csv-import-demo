@@ -56,11 +56,30 @@
     #ko { border-top: 2px solid var(--ink); padding-top: 1.5rem; margin-top: 2.5rem; }
     @media (max-width: 36rem) { main { padding-top: 2.2rem; } }
   </style>
+  <style id="kit-style">
+        #kit {border-top:2px solid var(--ink);margin-top:2.4rem;scroll-margin-top:1.1rem}
+        #kit h2 {font-size:clamp(1.5rem,4vw,2rem);line-height:1.2;letter-spacing:-.03em;margin:1.3rem 0 .6rem}
+        #kit p {margin:.5rem 0 1rem}
+        #kit .box {background:#fffdf7;border:1px solid var(--line);padding:1rem;border-radius:.65rem;margin:1rem 0}
+        #kit .tools {display:flex;flex-wrap:wrap;gap:.65rem;align-items:end}
+        #kit label {display:grid;min-width:0;flex:1 1 10rem;gap:.32rem;font-size:.87rem;font-weight:700}
+        #kit label:first-child {flex-basis:16rem}
+        #kit input,#kit select {font:400 1rem system-ui;height:2.8rem;min-width:0;width:100%;border:1px solid #869894;border-radius:.36rem;background:#fff;color:var(--ink);padding:0 .65rem}
+        #kit button {min-height:2.8rem;font-size:.93rem}
+        #kit small,#kit output {display:block;font-size:.88rem;color:var(--muted)}
+        #kit output {padding:.75rem 0 .45rem}
+        #contents {list-style:none;margin:0;padding:0;max-height:21rem;overflow:auto;scrollbar-gutter:stable}
+        #contents li {display:grid;grid-template-columns:1fr auto;gap:.5rem;align-items:center;border-top:1px solid var(--line);padding:.66rem .2rem;overflow-wrap:anywhere;line-height:1.45}
+        #contents code {font-size:.78rem;font-weight:650;display:block;color:var(--muted);letter-spacing:.03em;margin-bottom:.2rem}
+        #contents span {align-self:center;color:#34504a;background:#edece5;border-radius:1rem;padding:.18rem .6rem;font-size:.8rem}
+        #contents .run {background:#d9efe2;color:#0e543e}
+        @media(max-width:32rem){#contents li{grid-template-columns:1fr}#contents span{justify-self:start}#kit .tools label{flex-basis:100%}}
+      </style>
 </head>
 <body>
   <main>
     <header>
-      <a href="#ko" lang="ko">한국어 예제</a>
+      <a href="#ko" lang="ko">한국어 예제</a> · <a href="#kit">Search the 50 kit titles</a>
       <h1>Did the right orders get the right quantities?</h1>
       <p><a href="./compare-csv.html">Compare your CSV files in the browser</a> or run the SQL example below.</p>
       <p>Both sides of this CSV import have two orders and seven items. The totals match, yet both orders are wrong. Try the example in the Supabase SQL Editor or PostgreSQL.</p>
@@ -96,7 +115,78 @@ ORDER BY order_id;</code></pre>
       <p>Compare the same batch on both sides. Check that each key is unique and non-null. For multi-line orders, join on both order ID and line ID. Duplicates can multiply rows in the join.</p>
       <p><code>FULL JOIN</code> keeps unmatched keys. <code>IS DISTINCT FROM</code> also catches a quantity changing from a value to NULL. If your Supabase client applies row-level security, confirm which records the current role can see before calling a row missing.</p>
       <p>Read the <a href="https://supabase.com/docs/guides/database/import-data">Supabase import guide</a> and <a href="https://www.postgresql.org/docs/18/functions-comparison.html">PostgreSQL comparison reference</a>.</p>
-      <h2>More checks for recurring imports</h2>
+    </section>
+    <!-- kit:begin -->
+<section id="kit" aria-labelledby="kitTitle">
+      <h2 id="kitTitle">Is your import problem in the kit?</h2>
+      <a href="#buy">See the $59 kit and setup options</a> · <a href="#check">Try the free SQL</a>
+      <p>Search all 50 case titles in English or Korean. Ten include tests we ran on PostgreSQL 18.7. The other 40 are reference cases based on documentation or project reports.</p>
+      <div class="box" id="lookup" hidden>
+        <div class="tools">
+          <label>Find a case<input id="term" type="search" placeholder="23505, header, DuckDB, 중복" autocomplete="off"></label>
+          <label>Coverage<select id="kind"><option value="all">All cases</option><option value="run">Runnable tests</option><option value="ref">Reference cases</option></select></label>
+          <button id="resetKit" type="button">Reset</button>
+        </div>
+        <output id="hits" for="term kind" aria-live="polite"></output>
+        <ul tabindex="0" aria-label="Matching titles" id="contents"></ul>
+      </div>
+      <script>
+        (() => {
+          const cases = [["CSV-001", "PostgreSQL COPY: empty fields", "PostgreSQL COPY · 빈값", true, "", "NULL empty string blank 빈칸 빈 문자열"], ["CSV-002", "PostgreSQL INSERT: retrying the same batch", "PostgreSQL INSERT · 같은 배치 재시도", true, "23505", "중복 키 재실행 duplicate key retry"], ["CSV-003", "PostgreSQL upsert: duplicate keys within a batch", "PostgreSQL UPSERT · 배치 안의 키 충돌", true, "21000", "중복 키 일괄 입력 duplicate key"], ["CSV-004", "PostgreSQL COPY: Korean text encoded as CP949", "PostgreSQL COPY · 한글 CP949", true, "22021", "한글 깨짐 인코딩 encoding UTF-8"], ["CSV-005", "PostgreSQL COPY: wrong delimiter", "PostgreSQL COPY · 구분자 불일치", true, "22P04", "separator 세미콜론"], ["CSV-006", "PostgreSQL COPY: reordered header", "PostgreSQL COPY · 헤더 순서 변경", true, "22P04", "columns swapped header match 열 순서"], ["CSV-007", "PostgreSQL COPY: leading zeroes in identifiers", "PostgreSQL COPY · 식별자 선행 0", true, "23505", "중복 키 leading zeros duplicate key 앞자리 0"], ["CSV-008", "PostgreSQL COPY: skipping conversion errors", "PostgreSQL COPY · 변환 오류 행 생략", true, "", "누락 건너뛰기 missing rows on_error"], ["CSV-009", "PostgreSQL: reconcile values by key", "PostgreSQL · 키별 값 대조", true, "", "총합 수량 합계 totals order quantity"], ["CSV-010", "PostgreSQL COPY: generated ID collision", "PostgreSQL COPY · 자동 생성 ID 충돌", true, "23505", "중복 키 duplicate key 시퀀스 sequence"], ["CSV-011", "PostgreSQL: server-side file lookup", "PostgreSQL · 로컬 파일을 서버에서 찾음", false, "", ""], ["CSV-012", "PostgreSQL: double quotes inside a note", "PostgreSQL · 인용부호가 있는 메모", false, "", ""], ["CSV-013", "PostgreSQL: one record spans physical lines", "PostgreSQL · 한 레코드에 여러 물리적 줄", false, "", ""], ["CSV-014", "PostgreSQL: whitespace outside quotes", "PostgreSQL · 인용 필드 외부 공백", false, "", ""], ["CSV-015", "PostgreSQL: custom missing-value marker", "PostgreSQL · 공급자가 별도 NULL 표기 사용", false, "", ""], ["CSV-016", "PostgreSQL: keeping unquoted empty text", "PostgreSQL · 인용되지 않은 빈 텍스트 보존", false, "", ""], ["CSV-017", "PostgreSQL: a quoted NULL token", "PostgreSQL · 따옴표로 감싼 NULL 토큰", false, "", ""], ["CSV-018", "PostgreSQL: columns omitted from COPY", "PostgreSQL · 목적지 컬럼 목록 누락", false, "", ""], ["CSV-019", "PostgreSQL 18: a per-field default marker", "PostgreSQL 18 · 행별 기본값 표기", false, "", ""], ["CSV-020", "PostgreSQL: generated columns in an export", "PostgreSQL · 생성 열이 포함된 내보내기", false, "", ""], ["CSV-021", "PostgreSQL: conversion errors and constraint failures", "PostgreSQL · 오류 행 생략이 제약 오류에도 적용될 것으로 가정", false, "", ""], ["CSV-022", "PostgreSQL 18: a cap on ignored errors", "PostgreSQL 18 · 허용 오류 수 초과", false, "", ""], ["CSV-023", "PostgreSQL: diagnosing rejected rows", "PostgreSQL · 변환 실패 원인 파악", false, "", ""], ["CSV-024", "PostgreSQL: rows excluded by a COPY filter", "PostgreSQL · COPY 조건에 의한 정상 제외", false, "", ""], ["CSV-025", "PostgreSQL: ambiguous day and month", "PostgreSQL · 모호한 일월 순서", false, "", ""], ["CSV-026", "PostgreSQL: loading into a timestamp without time zone", "PostgreSQL · 타임존 없는 컬럼으로 적재", false, "", ""], ["CSV-027", "PostgreSQL: rounding monetary amounts", "PostgreSQL · 금액 소수점 자릿수 변경", false, "", ""], ["CSV-028", "PostgreSQL: integer range overflow", "PostgreSQL · 큰 숫자 합산 전 타입 범위 초과", false, "", ""], ["CSV-029", "PostgreSQL: NULL passes a CHECK", "PostgreSQL · CHECK 조건에 NULL이 통과", false, "", ""], ["CSV-030", "PostgreSQL: a NOT NULL failure", "PostgreSQL · NOT NULL 충돌", false, "", ""], ["CSV-031", "PostgreSQL: missing parent keys", "PostgreSQL · 참조 테이블에 없는 키", false, "", ""], ["CSV-032", "PostgreSQL: NULLs in a unique key", "PostgreSQL · NULL이 들어간 UNIQUE 키", false, "", ""], ["CSV-033", "PostgreSQL: incomplete composite key", "PostgreSQL · 복합 키 일부를 잃음", false, "", ""], ["CSV-034", "PostgreSQL: existing rows absent from the new file", "PostgreSQL · 신규 파일에 없는 기존 행", false, "", ""], ["CSV-035", "PostgreSQL: unchanged values in an upsert", "PostgreSQL · 동일 값까지 갱신 처리", false, "", ""], ["CSV-036", "PostgreSQL: writes between validation and application", "PostgreSQL · 검수와 반영 사이 동시 변경", false, "", ""], ["CSV-037", "PostgreSQL: lock waits", "PostgreSQL · 잠금 대기", false, "", ""], ["CSV-038", "PostgreSQL: partial application", "PostgreSQL · 일부 단계만 반영됨", false, "", ""], ["CSV-039", "PostgreSQL: disk usage after a failed COPY", "PostgreSQL · 실패 뒤 디스크 사용 증가", false, "", ""], ["CSV-040", "PostgreSQL: partial unique index as conflict target", "PostgreSQL · 부분 고유 인덱스와 충돌 대상", false, "", ""], ["CSV-041", "PostgreSQL: deferrable constraints and upserts", "PostgreSQL · 지연 가능한 제약과 업서트", false, "", ""], ["CSV-042", "DuckDB: types inferred from a sample", "DuckDB · 일부 행만 보고 타입을 추정", false, "", ""], ["CSV-043", "DuckDB: quoting appears beyond the sample", "DuckDB · 샘플 이후에 따옴표가 등장", false, "", ""], ["CSV-044", "DuckDB: preserving parser reject details", "DuckDB · 파싱 오류 행 근거 보존", false, "", ""], ["CSV-045", "DuckDB: different column order across files", "DuckDB · 여러 파일의 열 위치가 달라짐", false, "", ""], ["CSV-046", "DuckDB: tracing source files in a combined import", "DuckDB · 여러 파일 중 오류 원본 추적", false, "", ""], ["CSV-047", "Supabase Studio: reported empty-string behavior", "Supabase Studio · 빈 문자열 입력 제보", false, "", ""], ["CSV-048", "Supabase Studio: sequence fix after explicit IDs", "Supabase Studio · 명시 ID 뒤 시퀀스 수정 이력", false, "", ""], ["CSV-049", "Supabase Studio: skipping conflicting rows", "Supabase Studio · 충돌 행 건너뛰기 요구", false, "", ""], ["CSV-050", "Supabase: choosing an import path", "Supabase · 가져오기 경로 선택", false, "", ""]];
+          const $ = id => document.getElementById(id);
+          const term = $('term'), kind = $('kind'), list = $('contents');
+          function render() {
+            const q = term.value.trim().toLowerCase().normalize('NFC');
+            const words = q.split(/\s+/);
+            const korean = /[가-힣ㄱ-ㅎ]/.test(q);
+            list.replaceChildren();
+            for(const [id,en,ko,run,code,terms] of cases) {
+              if(kind.value !== 'all' && kind.value !== (run ? 'run' : 'ref')) continue;
+              const key = [id,en,ko,code,terms].join(' ').toLowerCase().normalize('NFC');
+              if(!words.every(w=>key.includes(w))) continue;
+              const li = document.createElement('li'), title = document.createElement('div');
+              const tag = document.createElement('span'), index = document.createElement('code');
+              index.textContent = id + (code ? ' · '+code : '');
+              title.lang = korean ? 'ko' : 'en';
+              title.append(index,korean ? ko : en);
+              tag.textContent = run ? 'Runnable' : 'Reference';
+              if(run) tag.className='run';
+              li.append(title,tag);
+              list.append(li);
+            }
+            const n = list.children.length;
+            $('hits').textContent = n ? n+' of '+cases.length+' cases' : 'No matching title. Try a shorter phrase or reset the filters.';
+            list.hidden = !n;
+            list.scrollTop = 0;
+          }
+          term.addEventListener('input',render);
+          kind.addEventListener('change',render);
+          $('resetKit').addEventListener('click',()=>{term.value='';kind.value='all';render();term.focus()});
+          $('lookup').hidden=false;
+          render();
+        })();
+      </script>
+      <h3>Two results from the test files</h3>
+      <details open>
+        <summary>CSV-006 · Two text columns changed places</summary>
+        <div class="case">
+          <p>The supplier moved the item before the order ID. Both columns accepted text, so the import succeeded with the wrong values.</p>
+          <p class="result"><code>HEADER true</code> put <code>tea</code> in the order ID column. <code>HEADER MATCH</code> stopped the same file with <code>22P04</code>.</p>
+          <a href="https://www.postgresql.org/docs/18/sql-copy.html">Check the COPY options</a>
+        </div>
+      </details>
+      <details>
+        <summary>CSV-002 · The same order arrived twice</summary>
+        <div class="case">
+          <p class="result">A plain insert failed with <code>23505</code>. Retrying the identical order with <code>ON CONFLICT DO NOTHING</code> added zero rows.</p>
+          <p>That clause also skips a correction that reuses the key. Compare the values before deciding to discard a repeat.</p>
+          <a href="https://www.postgresql.org/docs/18/sql-insert.html">Check the INSERT options</a>
+        </div>
+      </details>
+    </section>
+    <!-- kit:end -->
+    <section aria-label="Kit and custom setup">
+      <h2 id="buy">More checks for recurring imports</h2>
       <p>Our <a href="https://vividly545.gumroad.com/l/postgresql-csv-kit?utm_source=github-pages&amp;utm_medium=referral&amp;utm_campaign=sql-example">PostgreSQL CSV Import Kit ($59)</a> includes 50 cases, 10 runnable PostgreSQL checks and a staging example. English and Korean editions are included.</p>
       <p>Need an import script for your own file layout? <a href="https://docs.google.com/forms/d/e/1FAIpQLSeikvgR26LeVB6QU0quxr7rBZbHZdFQaxpdaVUfQMeWZ-RUKw/viewform?usp=header">Request a private CSV pilot quote</a> from $120 for one format and one destination. Use fictional data only.</p>
     </section>
@@ -114,6 +204,7 @@ ORDER BY order_id;</code></pre>
     <section id="ko" lang="ko">
     <header>
       <h2>CSV 반복 적재 키트</h2>
+      <p><a href="#kit">키트 목차 50건 검색</a> · 한글 검색도 가능합니다.</p>
       <p>주문·정산 파일을 본 테이블에 반영하기 전에 헤더 순서, 중복 키, 주문별 값을 확인하세요. 가상 주문 데이터로 재현한 사례 3건입니다.</p>
     </header>
 
