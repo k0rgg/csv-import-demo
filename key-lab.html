@@ -1,0 +1,129 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="referrer" content="no-referrer">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; base-uri 'none'; form-action 'none'; script-src 'sha256-R59BG3Hok0IL4T01rXDghy/655dQTXZaDfuknCL9zMU=' 'wasm-unsafe-eval' https://cdn.jsdelivr.net/npm/@electric-sql/pglite@0.6.3/dist/; style-src 'unsafe-inline'; connect-src https://cdn.jsdelivr.net/npm/@electric-sql/pglite@0.6.3/dist/">
+<title>Will 007 and 7 both fit? A PostgreSQL import experiment | Vox Light</title>
+<meta name="description" content="Run a three-row insert in your browser with PGlite. Change the key from integer to text, reproduce SQLSTATE 23505 and check what actually got stored.">
+<link rel="canonical" href="https://k0rgg.github.io/csv-import-demo/key-lab.html">
+<style>
+*{box-sizing:border-box}
+body{margin:0;background:#f9f8f2;color:#142e35;font:17px/1.55 system-ui,sans-serif}
+main{max-width:850px;padding:22px clamp(16px,4vw,36px) 56px;margin:auto}
+header,footer,.pair,.actions{display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:12px}
+header{border-top:4px solid;padding:12px 0 20px;font-weight:700}
+h1,h2,p{margin:0 0 12px}h1{font:700 clamp(39px,7vw,62px)/1.06 Georgia,serif;letter-spacing:-.035em}
+h2{font-size:20px}a,summary{color:#075b51;text-underline-offset:4px;font-weight:650}
+small,footer,header{font-size:14px;color:#43595f}code,pre,.num{font-family:ui-monospace,monospace}
+.box{border:1px solid #b9cfca;padding:clamp(13px,3vw,23px);border-radius:12px;background:white;margin:19px 0}
+.row{display:grid;grid-template-columns:1.4fr 1fr 1fr 1fr;border-top:1px solid #cfddda;padding:10px 0;text-align:center;align-items:center}
+.row :first-child{text-align:left}.row:last-child{border-bottom:1px solid #cfddda}
+.num{font-size:clamp(17px,4vw,23px);font-weight:700}.row span:not(:first-child){padding:3px;border-radius:4px;margin:0 3px}
+.warn{background:#ffdfac}.good{background:#ccefe1}
+.actions{justify-content:flex-start;margin:18px 0 9px}
+button,select{font:inherit;font-weight:650;border-radius:8px;cursor:pointer;border:1px solid #a8c4bd;background:white;color:#142e35;padding:9px 14px}
+button{background:#0b584f;color:white;border-color:#0b584f}button:hover{background:#063c36}
+button:disabled{opacity:.65}summary{cursor:pointer}pre{background:#112f36;color:#f0fffa;padding:16px;border-radius:8px;overflow:auto;font-size:14px}
+#out{padding:13px;margin:14px 0 0;border-left:4px solid #1b7364;background:#e6f3ee;overflow-wrap:anywhere}
+#out.problem{background:#fff2df;border-color:#9c5612}
+aside{border-top:1px solid #a8c4bd;padding:21px 0 8px;margin-top:24px}
+:focus-visible{outline:3px solid #a25413;outline-offset:4px}
+@media(max-width:510px){body{font-size:16px}.row{grid-template-columns:1.45fr 1fr 1fr 1fr}.row :first-child{font-size:14px}button{width:100%}header{font-size:13px}}
+</style>
+</head>
+<body>
+<main>
+<header><a href="./">Vox Light</a><span>PostgreSQL · PGlite lab</span></header>
+<h1>Will 007 and 7 both fit?</h1>
+<p>Three orders arrive in one CSV. The first ID is unique. If the last two collide, does PostgreSQL keep that first order?</p>
+<section class="box" aria-label="Run the experiment">
+<div class="row"><span>Source ID</span><span class="num">13</span><span class="num">007</span><span class="num">7</span></div>
+<div id="values" class="row"><span>As integer</span><span>–</span><span>–</span><span>–</span></div>
+<div class="actions">
+<label for="kind">Key type</label>
+<select id="kind"><option value="integer">integer</option><option value="text">text</option></select>
+<button id="run">Run insert</button>
+</div>
+<small>First run downloads PGlite 0.6.3 from jsDelivr. The three fictional IDs run in a temporary database in this tab. No signup or files required.</small>
+<p id="out" role="status">Choose a type and run the insert. Then switch the type and run it again.</p>
+</section>
+<details><summary>See the SQL for this run</summary>
+<p>The table is temporary. If the insert fails, the count runs as a separate statement outside a transaction block. Run these statements one at a time in a fresh session.</p>
+<pre id="sql"></pre>
+</details>
+<aside><h2>Before importing real orders</h2>
+<p>Check whether the supplier treats padded IDs as separate orders. Keep the original text in staging until you know. If both IDs mean the same order, compare the payloads before discarding either row.</p>
+<p><a href="https://gist.github.com/k0rgg/270b37373768a4ca22452521d4bd891b" rel="noreferrer">Run the nine-row SQL check</a> · <a href="compare-csv.html">Compare two CSVs by key</a></p>
+</aside>
+<section class="box">
+<h2>Need help with a recurring import?</h2>
+<p>Vox Light can set up a script for one file format and one destination with a test for repeat runs. Pilots start at US$120.</p>
+<p><a href="https://docs.google.com/forms/d/e/1FAIpQLSeikvgR26LeVB6QU0quxr7rBZbHZdFQaxpdaVUfQMeWZ-RUKw/viewform?usp=header" rel="noreferrer">Request a private estimate</a> · <a href="postgresql-csv.html#kit">Preview the US$59 kit</a></p>
+<small>In your request, describe the format and destination. Leave out real orders and credentials.</small>
+</section>
+<footer><p>Built with <a href="https://pglite.dev/" rel="noreferrer">PGlite</a> · <a href="https://www.postgresql.org/docs/current/errcodes-appendix.html" rel="noreferrer">PostgreSQL error codes</a></p></footer>
+</main>
+<script type="module">
+const el = id => document.getElementById(id);
+const kind = el('kind'), run = el('run'), out = el('out');
+const cells = [...el('values').children];
+let db;
+function statements() {
+  const type = kind.value === 'text' ? 'text' : 'integer';
+  const rows = "('13'), ('007'), ('7')";
+  return [
+    "SELECT raw::" + type + " AS key_value\nFROM (VALUES " + rows + ") AS src(raw)\nORDER BY CASE raw WHEN '13' THEN 1 WHEN '007' THEN 2 ELSE 3 END",
+    "CREATE TEMP TABLE vox_key_trial (id " + type + " PRIMARY KEY)",
+    "INSERT INTO pg_temp.vox_key_trial (id)\nVALUES " + rows,
+    "SELECT count(*) AS saved FROM pg_temp.vox_key_trial",
+    "DROP TABLE pg_temp.vox_key_trial"
+  ];
+}
+function reset() {
+  cells[0].textContent = 'As ' + kind.value;
+  cells.slice(1).forEach(c => { c.textContent = '–'; c.className = ''; });
+  el('sql').textContent = statements().join(';\n\n') + ';';
+  out.className = '';
+  out.textContent = 'Ready to test the ' + kind.value + ' key. All three rows will be sent in one statement.';
+}
+kind.addEventListener('change', reset);
+reset();
+run.addEventListener('click', async () => {
+  reset();
+  kind.disabled = run.disabled = true;
+  out.textContent = db ? 'Running locally…' : 'Loading PostgreSQL in this tab…';
+  try {
+    if (!db) {
+      const { PGlite } = await import('https://cdn.jsdelivr.net/npm/@electric-sql/pglite@0.6.3/dist/index.js');
+      db = await PGlite.create();
+    }
+    const [cast, create, insert, count, drop] = statements();
+    const keys = (await db.query(cast)).rows.map(r => String(r.key_value));
+    keys.forEach((key, i) => {
+      cells[i+1].textContent = key;
+      cells[i+1].className = keys.indexOf(key) === keys.lastIndexOf(key) ? 'num good' : 'num warn';
+    });
+    const version = (await db.query('SHOW server_version')).rows[0].server_version;
+    let code;
+    await db.query(create);
+    try {
+      try { await db.query(insert); }
+      catch (e) { if (e.code !== '23505') throw e; code = e.code; }
+      const saved = (await db.query(count)).rows[0].saved;
+      out.className = code ? 'problem' : '';
+      out.textContent = (code ? 'SQLSTATE ' + code + ' · ' : 'Success · ') + saved + ' of 3 saved. ' +
+        (code ? '007 and 7 both became 7. The whole insert failed, including 13. Try text next.' :
+          'The leading zeros survived. The three text keys are distinct. Try integer next.') +
+        ' PostgreSQL ' + version + '.';
+    } finally { await db.query(drop); }
+  } catch (e) {
+    out.className = 'problem';
+    out.textContent = 'The run could not finish. Reload and retry, or open the SQL above and run it in a fresh PostgreSQL session.';
+    console.error(e);
+  } finally { run.disabled = kind.disabled = false; }
+});
+</script>
+</body>
+</html>
