@@ -4,12 +4,17 @@
 *{box-sizing:border-box}body{height:100vh;margin:0;color:#183736;background:linear-gradient(#afced7,#e4eee8 70%,#e0eae1);font:15px system-ui;overflow:hidden}
 canvas{position:fixed;inset:0;touch-action:none;cursor:grab}canvas:active{cursor:grabbing}
 header,footer{position:fixed;left:5vw;pointer-events:none}header{top:5vh;background:#fffdf6ed;padding:14px 20px;border-radius:14px}h1{font:normal clamp(36px,4vw,68px)/1.12 Georgia;margin:10px 0;letter-spacing:-.045em}
-small{font:bold 11px system-ui;letter-spacing:2px}footer{bottom:5vh;width:min(90vw,420px);padding:22px 24px;background:#fffdf6f5;border-radius:16px;box-shadow:0 9px 40px #17352e15;pointer-events:auto}
+.studio{display:inline-flex;align-items:center;gap:.35em;min-height:44px;margin:-9px -6px;padding:0 6px;pointer-events:auto;font:650 14px system-ui;letter-spacing:.01em;color:#135952;text-decoration:underline;text-underline-offset:4px}
+.studio:focus-visible,button:focus-visible{outline:3px solid #96712c;outline-offset:3px}
+header{max-width:90vw}
+@media(max-width:365px){header{padding:11px 14px}footer{padding:12px}h1{font-size:32px}}
+@media(max-height:500px){header{left:2vw;top:2vh;padding:10px 14px}h1{font-size:25px;margin:4px 0}#hint{font-size:12px}footer{bottom:2vh;left:2vw;width:min(96vw,325px);padding:10px 12px}button{padding:9px 6px}p{font-size:12px;margin-top:5px}}
+footer{bottom:5vh;width:min(90vw,420px);padding:22px 24px;background:#fffdf6f5;border-radius:16px;box-shadow:0 9px 40px #17352e15;pointer-events:auto}
 p{margin:10px 0 0}nav{display:flex;gap:6px}button{border:1px solid #ced8d1;color:inherit;background:none;padding:11px 16px;border-radius:24px;font:600 14px system-ui;flex:1;cursor:pointer}button[aria-pressed=true]{background:#183736;color:white}
 @media(max-width:650px){header{top:4vh}footer{padding:16px;bottom:3vh}button{padding:10px 6px}p{font-size:13px}}
 </style>
 <canvas aria-label="Rotating model of a terraced apartment building"></canvas>
-<header><small>VOX LIGHT &nbsp; / &nbsp; 3D STUDY</small><h1>Harbour House</h1><span id="hint">Drag to look around</span></header>
+<header><a class="studio" href="https://k0rgg.github.io/csv-import-demo/#tours" target="_blank" rel="noopener noreferrer" aria-label="Vox Light web tour services (opens in a new tab)">Vox Light · Web tour services <span aria-hidden="true">↗</span></a><h1>Harbour House</h1><span id="hint">Drag to look around</span></header>
 <footer><nav aria-label="Tour views"><button aria-pressed="true">Overview</button><button>Pool</button><button>Garden</button></nav><p aria-live="polite">Explore two outdoor spaces in this concept.</p></footer>
 <script>/*
 The MIT License
