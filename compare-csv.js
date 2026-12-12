@@ -47,6 +47,22 @@ function alignExports(a, b) {
   return { headers: a.headers, sets: [a.data, b.data.map(row => order.map(i => row[i]))] };
 }
 
+// A separate what-if check. Keep the original text keys intact in the report.
+function integerRisks(results) {
+  const groups = new Map();
+  for (const {key} of results) {
+    const normalized = key.map(s => {
+      if (!/^[0-9]+$/.test(s)) return s;
+      const n = s.replace(/^0+(?=\d)/, "");
+      return n.length < 10 || (n.length === 10 && n <= "2147483647") ? n : s;
+    });
+    const id = JSON.stringify(normalized);
+    if (!groups.has(id)) groups.set(id, []);
+    groups.get(id).push(key);
+  }
+  return Array.from(groups.values()).filter(group => group.length > 1);
+}
+
 function compareExports({headers, sets}, keyColumns) {
   if (!keyColumns.length) throw Error("Choose at least one column to match rows.");
   const groups = new Map();
@@ -71,6 +87,6 @@ function compareExports({headers, sets}, keyColumns) {
     summary[status]++;
     results.push({key:g.key, status, differences, variants});
   }
-  return {headers, keyNames:keyColumns.map(i=>headers[i]), summary, results};
+  return {headers, keyNames:keyColumns.map(i=>headers[i]), summary, results, integerRisks:integerRisks(results)};
 }
 export {parseExport, alignExports, compareExports};

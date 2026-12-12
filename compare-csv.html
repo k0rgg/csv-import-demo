@@ -49,10 +49,12 @@ aside{background:#e8f2ee}summary{cursor:pointer;color:#095d54;font-weight:600}
 .options article{display:flex;flex-direction:column;align-items:flex-start;background:#fff;border:1px solid #c6d8d4;border-radius:9px;padding:17px}
 .options h3{font-size:1.08rem;margin:0 0 6px}.fee{font-weight:650;color:#13594e;margin-bottom:8px}
 .action{margin-top:auto;border-radius:7px;padding:9px 13px;background:#13594e;color:white;text-decoration:none;font-weight:600}.action:hover{background:#093e3b}
+#cast{margin:18px 0;padding:14px 16px;background:#fff7dc;border-left:4px solid #98500d;overflow-wrap:anywhere}
+#cast p{margin:5px 0}
 [hidden]{display:none!important}
 @media(max-width:610px){main{padding:20px 14px}.box,aside{padding:14px}.files{grid-template-columns:1fr}.counts{grid-template-columns:1fr 1fr}th,td{font-size:.86rem;padding:9px 3px}td:last-child{font-size:.83rem}button,select{max-width:100%}}
 </style>
-<script src="compare-ui.js" type="module"></script>
+<script src="compare-ui.js?v=2" type="module"></script>
 </head>
 <body>
 <main>
@@ -72,6 +74,12 @@ aside{background:#e8f2ee}summary{cursor:pointer;color:#095d54;font-weight:600}
 <section id="report" style="scroll-margin-top:16px" hidden>
 <h2 id="headline" aria-live="polite"></h2>
 <div class="counts" id="counts"></div>
+<div id="cast" hidden>
+<strong id="castCount"></strong>
+<p><span id="castExample"></span> Keep IDs as text if leading zeros matter.</p>
+<p class="hint">Across both files, this check strips leading zeros from digit-only key parts in the range 0–2147483647. The table still compares text. See <code>integerRisks</code> in the JSON for all groups.</p>
+<a href="https://gist.github.com/k0rgg/270b37373768a4ca22452521d4bd891b" target="_blank" rel="noopener noreferrer">Try the free PostgreSQL check for error 23505</a>
+</div>
 <p class="hint">Each key counts once. A changed value takes priority over an exact repeat. Repeats can occur within one file or across both. Record numbers start at 2 after the header.</p>
 <div class="line"><label>Show <select id="view"><option value="all">All keys</option><option value="review">Review</option><option value="repeat">Exact repeats</option><option value="onlyA">A singles</option><option value="onlyB">B singles</option></select></label><button id="save">Save all results as JSON</button></div>
 <table><thead><tr><th>Finding</th><th>Key</th><th>Records and differences</th></tr></thead><tbody id="rows"></tbody></table>

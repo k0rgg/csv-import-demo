@@ -1,4 +1,4 @@
-import {parseExport, alignExports, compareExports} from "./compare-csv.js";
+import {parseExport, alignExports, compareExports} from "./compare-csv.js?v=2";
 const samples = ["order_id,line_id,pickup_date,sku,quantity,status\nB01,1,2026-12-12,lemon-tart,3,confirmed\nB01,2,2026-12-12,seeded-loaf,2,confirmed\nB02,1,2026-12-12,lemon-tart,2,confirmed\nB02,1,2026-12-12,lemon-tart,2,confirmed\nB03,1,2026-12-12,lemon-tart,9,cancelled\nB04,1,2026-12-13,seeded-loaf,4,confirmed\n","line_id,order_id,sku,quantity,status,pickup_date\n1,B01,lemon-tart,8,confirmed,2026-12-12\n1,B04,seeded-loaf,4,confirmed,2026-12-13\n1,0001,seeded-loaf,2,confirmed,2026-12-13\n1,1,seeded-loaf,2,confirmed,2026-12-13\n"];
 const el = id => document.getElementById(id);
 const labels = {review:"Review", repeat:"Exact repeat", onlyA:"A single", onlyB:"B single"};
@@ -18,6 +18,11 @@ function hideReport() {
   el("rows").replaceChildren();
   el("counts").replaceChildren();
   el("headline").textContent = "";
+  if (el("cast")) {
+    el("cast").hidden = true;
+    el("castExample").textContent = "";
+    el("castCount").textContent = "";
+  }
   el("error").textContent = "";
 }
 function configure(exports, demo) {
@@ -59,6 +64,16 @@ function run() {
       n.textContent = report.summary[key]; box.append(n,label); el("counts").append(box);
     }
     el("view").value = "all";
+    if (el("cast") && report.integerRisks.length) {
+      const n = report.integerRisks.length;
+      el("castCount").textContent = n === 1 ? "1 possible integer key collision" : n + " possible integer key collisions";
+      const pair = report.integerRisks[0].slice(0,2);
+      const index = pair[0].findIndex((s,i) => s !== pair[1][i]);
+      const [a,b] = pair.map(k => short(JSON.stringify(k[index])));
+      el("castExample").textContent = "In " + short(report.keyNames[index]) + ", " + a + " and " + b +
+        " would both become " + Number(pair[0][index]) + ".";
+      el("cast").hidden = false;
+    }
     el("report").hidden = false;
     draw();
     el("report").scrollIntoView({block:"start"});
